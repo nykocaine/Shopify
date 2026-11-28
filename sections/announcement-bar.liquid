@@ -90,8 +90,19 @@
       The gap above the bar is half of the bar's own height (one text line plus its two vertical paddings, halved). It is a margin
       of the section wrapper, so it sits OUTSIDE the section: the editor's blue outline hugs the bar and no space is left inside it.
       {%- endcomment -%}
+      {%- comment -%}
+      Desktop (700px and up): that gap, and the one between the bar and the header (sections/header.liquid), are 30% smaller (--ab-gap-scale). Phones keep
+      the full size.
+      {%- endcomment -%}
       :root {
-        --announcement-bar-gap: calc((var(--text-base) * var(--text-line-height) + {{ section.settings.vertical_padding | times: 2 }}px) / 2);
+        --ab-gap-scale: 1;
+        --announcement-bar-gap: calc((var(--text-base) * var(--text-line-height) + {{ section.settings.vertical_padding | times: 2 }}px) / 2 * var(--ab-gap-scale));
+      }
+
+      @media screen and (min-width: 700px) {
+        :root {
+          --ab-gap-scale: .7;
+        }
       }
 
       #shopify-section-{{ section.id }} {
