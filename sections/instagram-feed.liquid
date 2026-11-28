@@ -9,6 +9,8 @@
 - The card and the panel are two blocks of their own, with no container or background behind them. Phones: the card on top and the panel joined
   under it (one card: only the outer corners are rounded). From 700px: side by side, joined by default; the "Separate" checkbox pulls them apart (a gap
   between two fully rounded blocks). The video can be on the left or on the right.
+- The video of the card plays by itself, muted, on phones (while it is on screen); on desktop only while the cursor is over it. Its play button plays it
+  with sound on desktop and opens the zoom view on phones.
 - Nothing has to be typed per video: an empty "Creator" gets a made-up Latin username (@camila.rojas) and a video with no picks gets one product of
   the chosen collection (both stable, they come from the block's id; anything typed wins).
 - On a product page the videos whose picks include that product come first and the others after, for any product; a bundle (tag "bundle", or listed in
@@ -375,7 +377,7 @@ Colors and the shape of the round controls come from Theme settings > Controls.
           </script>
         {%- endif -%}
 
-        {%- render 'media-zoom-script', wrapper_id: feed_id, lightbox_id: lightbox_id, sound_on_open: true, framed_icons: true -%}
+        {%- render 'media-zoom-script', wrapper_id: feed_id, lightbox_id: lightbox_id, sound_on_open: true, preview_playback: true, framed_icons: true -%}
 
         <script>
           (() => {
@@ -388,6 +390,93 @@ Colors and the shape of the round controls come from Theme settings > Controls.
             const cells = [...feed.querySelectorAll('.ig-story__cell')];
             const infos = [...feed.querySelectorAll('.ig-story__info')];
             const thumbs = [...feed.querySelectorAll('.ig-story__thumb')];
+            const stage = feed.querySelector('.ig-story__stage');
+
+            {%- comment -%}
+            Video preview (muted, nothing is fetched or played until it is wanted):
+            - Phones / touch (no hover): the video of the selected story plays by itself while the card is on screen, and it pauses when it leaves. Changing
+              the story moves the playing to the new video.
+            - Desktop (mouse): it plays only while the cursor is over the card and pauses when the cursor leaves. If the visitor turned the sound on (the
+              play button, a click on the card or the sound button) it keeps playing after the cursor leaves.
+            A video open in the zoom view is never touched here; when the zoom view closes the right state is worked out again.
+            {%- endcomment -%}
+            const SECTION_VISIBLE_RATIO = 0.4;
+            const COLLAPSE_DELAY = 80;
+            const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+            let sectionVisible = false;
+            let queued = false;
+
+            const mediaOf = (cell) => cell?.querySelector('video-media');
+            const activeCell = () => cells.find((cell) => cell.classList.contains('is-active')) ?? cells[0];
+
+            const start = (media) => {
+              if (media && !media.classList.contains('is-lightbox-expanded') && typeof media.play === 'function' && !media.playing) {
+                media.play();
+              }
+            };
+
+            const stop = (media) => {
+              if (media && !media.classList.contains('is-lightbox-expanded') && typeof media.pause === 'function' && media.playing) {
+                media.pause({ manual: false });
+              }
+            };
+
+            const apply = () => {
+              queued = false;
+
+              if (hoverQuery.matches) {
+                return;
+              }
+
+              const shouldPlay = sectionVisible && !document.hidden;
+              const current = activeCell();
+
+              cells.forEach((cell) => {
+                if (cell === current && shouldPlay) {
+                  start(mediaOf(cell));
+                } else {
+                  stop(mediaOf(cell));
+                }
+              });
+            };
+
+            const queueApply = () => {
+              if (!queued) {
+                queued = true;
+                requestAnimationFrame(apply);
+              }
+            };
+
+            stage?.addEventListener('pointerover', (event) => {
+              if (hoverQuery.matches && event.pointerType === 'mouse') {
+                start(mediaOf(activeCell()));
+              }
+            });
+
+            stage?.addEventListener('pointerout', (event) => {
+              if (!hoverQuery.matches || event.pointerType !== 'mouse' || stage.contains(event.relatedTarget)) {
+                return;
+              }
+
+              const media = mediaOf(activeCell());
+
+              if (media?.querySelector('video')?.muted) {
+                stop(media);
+              }
+            });
+
+            document.addEventListener('visibilitychange', queueApply);
+            hoverQuery.addEventListener('change', queueApply);
+            feed.addEventListener('thumbnail:collapsed', () => setTimeout(queueApply, COLLAPSE_DELAY));
+
+            if (stage) {
+              new IntersectionObserver((entries) => {
+                sectionVisible = entries[entries.length - 1].intersectionRatio >= SECTION_VISIBLE_RATIO;
+                queueApply();
+              }, { threshold: [0, SECTION_VISIBLE_RATIO, 1] }).observe(stage);
+            }
+
+            customElements.whenDefined('video-media').then(queueApply);
 
             {%- comment -%}Selects a story: the card, the panel's text and the thumbnail follow. The video that was showing is paused.{%- endcomment -%}
             const select = (index) => {
@@ -414,6 +503,8 @@ Colors and the shape of the round controls come from Theme settings > Controls.
                 thumb.classList.toggle('is-active', i === index);
                 thumb.setAttribute('aria-pressed', String(i === index));
               });
+
+              queueApply();
             };
 
             thumbs.forEach((thumb) => {
@@ -753,6 +844,19 @@ Colors and the shape of the round controls come from Theme settings > Controls.
 
     #shopify-section-{{ section.id }} .ig-story__cell .product-zoom-button {
       display: none;
+    }
+
+    {%- comment -%}
+    While the video plays (the mouse preview, muted) the whole card takes the click: it turns the sound on (script below). The video's own sound and pause buttons
+    stay above that click area.
+    {%- endcomment -%}
+    #{{ feed_id }} .ig-story__cell:has(video-media[playing]:not(.is-lightbox-expanded)) .video-open-button {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #{{ feed_id }} .ig-story__cell .carousel-video-controls:not(.is-lightbox-expanded) {
+      z-index: 2;
     }
   }
 
