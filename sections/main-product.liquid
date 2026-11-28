@@ -113,8 +113,8 @@
 
   {%- comment -%}
   Phones (below 700px) only: the gallery of this section, as a classic mobile product gallery:
-  - the first photo takes 92.8% of the width plus 1.2px, so the start of the next one peeks out at the right edge: 20% more than with the 94% it had
-    (the visible part is what is left of the width besides the 6px gap: 6% - 6px before, 7.2% - 7.2px now), and a bar under the photos shows where the visitor is (see the .product-gallery__progress rules
+  - the first photo takes 91.36% of the width plus 2.64px, so the start of the next one peeks out at the right edge: 44% more than with the 94% it had (20% more, then 20% more again)
+    (the visible part is what is left of the width besides the 6px gap: 6% - 6px before, 8.64% - 8.64px now), and a bar under the photos shows where the visitor is (see the .product-gallery__progress rules
     below), in place of the dots, which are hidden here.
   The snippet (product-gallery.liquid, shared with the featured product and the quick buy modal) gives the first photo 93% and a 4px gap on phones
   and tablets; this is set for this section only, with !important because the snippet's own <style> comes later in the page and uses the same selectors
@@ -123,16 +123,16 @@
   @media screen and (max-width: 699px) {
     #shopify-section-{{ section.id }} {
       --product-gallery-carousel-gap: 6px !important;
-      --product-gallery-carousel-grid: auto / auto-flow calc(92.8% + 1.2px) !important;
+      --product-gallery-carousel-grid: auto / auto-flow calc(91.36% + 2.64px) !important;
     }
 
     #shopify-section-{{ section.id }} .product-gallery__carousel > .product-gallery__media:nth-child(1 of :not([hidden])) {
-      width: calc(92.8% + 1.2px) !important;
+      width: calc(91.36% + 2.64px) !important;
     }
 
     @supports (width: round(down, 50%, 1px)) {
       #shopify-section-{{ section.id }} .product-gallery__carousel > .product-gallery__media:nth-child(1 of :not([hidden])) {
-        width: round(down, calc(92.8% + 1.2px), 1px) !important;
+        width: round(down, calc(91.36% + 2.64px), 1px) !important;
       }
     }
 
