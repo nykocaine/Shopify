@@ -205,7 +205,12 @@
 
         <product-list id="{{ product_list_id }}" cell-selector=".product-card, .product-list__promo" class="product-list {{ product_list_class }}" style="--product-card-border-radius: {{ section.settings.product_card_border_radius }}px;">
           {%- comment -%} Tablet divisor matches --product-list-column-count: 2 at the 700px breakpoint above, not products_per_row_desktop - keep in sync with that rule. {%- endcomment -%}
-          {%- capture sizes -%}(max-width: 699px) calc(100vw / {{ section.settings.products_per_row_mobile }} - 40px), (max-width: 999px) calc(100vw / 2 - 64px), calc((100vw - 96px) / {{ section.settings.products_per_row_desktop }}){%- endcapture -%}
+          {%- comment -%}
+          Phones: when the cards are NOT stacked they are a carousel and each card is 82.5% of the row (see the rule above), much wider than the
+          "1 or 2 per row" share the stacked grid gets. The hint has to be that real width or the browser picks a file for a card half the size and
+          stretches it (blurry photos); stacked, the grid's share is right.
+          {%- endcomment -%}
+          {%- capture sizes -%}(max-width: 699px) {% if section.settings.stack_products_mobile %}calc(100vw / {{ section.settings.products_per_row_mobile }} - 40px){% else %}calc(100vw * 0.825){% endif %}, (max-width: 999px) calc(100vw / 2 - 64px), calc((100vw - 96px) / {{ section.settings.products_per_row_desktop }}){%- endcapture -%}
 
           {%- comment -%}
           Tracks the card's actual visual position in the grid (products AND promo blocks both occupy a
