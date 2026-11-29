@@ -437,8 +437,9 @@
     #shopify-section-{{ section.id }} .media-stats__number {
       color: var(--media-stats-number-color, inherit);
       line-height: 1.05;
-      /* Weight 500 (Swiss 721 medium, the heaviest the theme font has), the same as the titles of the Info panel, the FAQ block and the product page */
-      font-weight: 500;
+      /* Weight 700. The theme's own font (Swiss 721) stops at 500, so with it the numbers still look like 500; with a font that has it (Apercu, Satoshi,
+         Rektorat: "Fuente de los títulos" of the section, which also applies to these numbers) they come out really bold. */
+      font-weight: 700;
     }
 
     @media screen and (max-width: 699px) {
@@ -528,7 +529,7 @@
     {%- endcomment -%}
     {%- if title_font_section != 'theme' -%}
       {%- capture title_font_family -%}{%- render 'own-font-family', font: title_font_section -%}{%- endcapture -%}
-      #shopify-section-{{ section.id }} :is(h1, h2, h3, h4, h5, h6) {
+      #shopify-section-{{ section.id }} :is(h1, h2, h3, h4, h5, h6, .media-stats__number) {
         font-family: {{ title_font_family }};
       }
     {%- endif -%}
@@ -2441,7 +2442,7 @@
       "type": "select",
       "id": "title_font",
       "label": "Fuente de los títulos",
-      "info": "Para todos los títulos de la sección. Las fuentes propias de la tienda; \"Heading del tema\" deja la del tema, con su grosor normal.",
+      "info": "Para todos los títulos de la sección y los números grandes de Estadísticas. Las fuentes propias de la tienda; \"Heading del tema\" deja la del tema.",
       "options": [
         { "value": "theme", "label": "Heading del tema" },
         { "value": "swiss", "label": "Swiss 721" },
