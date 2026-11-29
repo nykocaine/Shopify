@@ -328,14 +328,11 @@
 
     {%- if section.settings.stack_on_mobile -%}
       {%- comment -%}
-        Phones (blocks stacked): a "Two images with text" block followed by a text-only block is one piece. The lower image touches the text block
-        (the gap between blocks is taken away) and neither has a rounded corner where they meet. Nothing else of the text block changes.
+        Phones (blocks stacked): a "Two images with text" block followed by a text-only block (or a Statistics block) is one piece. The lower image
+        touches that block and neither has a rounded corner where they meet. The gap between them is taken away by the block below, which pulls
+        itself up over it (.media-blocks__item--pull-up, below), not by the images' block, whose negative margin only squashed it and left the gap.
       {%- endcomment -%}
       @media screen and (max-width: 699px) {
-        #shopify-section-{{ section.id }} .media-blocks__split--glue-next {
-          margin-block-end: calc(-1 * {% if section.settings.column_spacing == 'none' %}0px{% else %}var(--horizontal-gap){% endif %});
-        }
-
         #shopify-section-{{ section.id }} .media-blocks__split--glue-next > :last-child {
           border-end-start-radius: 0 !important;
           border-end-end-radius: 0 !important;
@@ -1252,7 +1249,7 @@
                     assign prev_block = section.blocks[prev_index]
 
                     if prev_block.type == 'two_images_with_text' and block.settings.image == blank
-                      assign glued_class = 'media-blocks__item--glued'
+                      assign glued_class = 'media-blocks__item--glued media-blocks__item--pull-up'
                     endif
                   endif
 
@@ -1646,7 +1643,7 @@
                     assign prev_block = section.blocks[prev_index]
 
                     if prev_block.type == 'two_images_with_text'
-                      assign glued_class = 'media-blocks__item--glued'
+                      assign glued_class = 'media-blocks__item--glued media-blocks__item--pull-up'
                     endif
                   endif
                 -%}
