@@ -85,6 +85,7 @@ note that this may have impact on different places.
       assign swiss_light_url = 'swiss-721-light.woff2' | asset_url
       assign swiss_regular_url = 'swiss-721-regular.woff2' | asset_url
       assign swiss_medium_url = 'swiss-721-medium.woff2' | asset_url
+      assign swiss_bold_url = 'freesans-bold.otf' | asset_url
     endif
 
     # Typography (Apercu custom font, used when any font source is set to 'apercu')
@@ -119,6 +120,15 @@ note that this may have impact on different places.
       font-family: 'Swiss';
       src: url('{{ swiss_medium_url }}') format('woff2');
       font-weight: 500;
+      font-style: normal;
+      font-display: fallback;
+    }
+    /* Bold (weights 600 to 900): Swiss 721 has no bold file in this theme, so this one is FreeSans Bold (GNU FreeFont, a Helvetica-like face, free to embed),
+       so "bold" and 600-900 are really thicker than the Medium. It is only downloaded when a text uses one of those weights. */
+    @font-face {
+      font-family: 'Swiss';
+      src: url('{{ swiss_bold_url }}') format('opentype');
+      font-weight: 600 900;
       font-style: normal;
       font-display: fallback;
     }
