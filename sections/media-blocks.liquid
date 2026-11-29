@@ -448,6 +448,25 @@
       font-family: var(--subheading-font-family);
       font-style: var(--subheading-font-style);
       font-weight: var(--subheading-font-weight);
+      position: relative;
+      isolation: isolate;
+    }
+
+    {%- comment -%}
+    Border of the big numbers (the block's "Color del borde del número" and "Grosor del borde"): only when a border color is picked; no thickness is added
+    to the number itself. The border is a copy of the number (the text comes from data-text) painted BEHIND the real one, with the stroke on the copy
+    only: the real number keeps its full fill and the border grows outwards. It is "paint-order: stroke fill", but made with two layers because phones'
+    browsers (iOS Safari) don't apply that property to normal text (the stroke was drawn over the fill and ate the letters).
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} .media-stats--outlined .media-stats__number::before {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      color: var(--media-stats-stroke-color);
+      -webkit-text-stroke: var(--media-stats-stroke-width) var(--media-stats-stroke-color);
+      pointer-events: none;
+      user-select: none;
     }
 
     {%- comment -%}The "XX-Large" size of the big number is 10% bigger than the theme's XX-Large heading size{%- endcomment -%}
@@ -1675,8 +1694,25 @@
                       if block.settings.number_color != blank and block.settings.number_color != 'rgba(0,0,0,0)'
                         assign stats_style = stats_style | append: '--media-stats-number-color: ' | append: block.settings.number_color | append: ';'
                       endif
+
+                      assign stats_outlined = false
+
+                      if block.settings.number_stroke_color != blank and block.settings.number_stroke_color != 'rgba(0,0,0,0)'
+                        assign stats_outlined = true
+
+                        case block.settings.number_stroke
+                          when 'thin'
+                            assign stats_stroke_width = '.03em'
+                          when 'thick'
+                            assign stats_stroke_width = '.08em'
+                          else
+                            assign stats_stroke_width = '.05em'
+                        endcase
+
+                        assign stats_style = stats_style | append: '--media-stats-stroke-color: ' | append: block.settings.number_stroke_color | append: ';--media-stats-stroke-width: ' | append: stats_stroke_width | append: ';'
+                      endif
                     -%}
-                    <div class="media-stats" style="{{ stats_style }}">
+                    <div class="media-stats{% if stats_outlined %} media-stats--outlined{% endif %}" style="{{ stats_style }}">
                       {%- for i in (1..4) -%}
                         {%- liquid
                           assign number_key = 'stat_' | append: i | append: '_number'
@@ -1696,7 +1732,7 @@
                                   assign stat_mobile_font = 'calc(var(--text-h1) * 1.1)'
                                 endif
                               -%}
-                              <p class="media-stats__number {{ block.settings.number_size }}" style="--media-stats-number-size-mobile: {{ stat_mobile_font }};">{{ stat_number }}</p>
+                              <p class="media-stats__number {{ block.settings.number_size }}" data-text="{{ stat_number | strip_html | escape }}" style="--media-stats-number-size-mobile: {{ stat_mobile_font }};">{{ stat_number }}</p>
                             {%- endif -%}
 
                             {%- if stat_label != blank -%}
@@ -4720,6 +4756,24 @@
           "id": "number_color",
           "label": "Color del número grande",
           "info": "Vacío usa el color del texto del esquema."
+        },
+        {
+          "type": "color",
+          "id": "number_stroke_color",
+          "label": "Color del borde del número",
+          "info": "Un borde alrededor del número, de este color. Vacío = sin borde."
+        },
+        {
+          "type": "select",
+          "id": "number_stroke",
+          "label": "Grosor del borde",
+          "options": [
+            { "value": "thin", "label": "Fino" },
+            { "value": "medium", "label": "Medio" },
+            { "value": "thick", "label": "Grueso" }
+          ],
+          "default": "thin",
+          "visible_if": "{{ block.settings.number_stroke_color != blank }}"
         },
         {
           "type": "header",
