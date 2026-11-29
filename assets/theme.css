@@ -704,17 +704,10 @@ height-observer {
   justify-content: center;
   column-gap: .5rem;
 }
-/* Product page buy button: current price in bold (the crossed-out compare-at price stays regular weight) */
-.buy-buttons__price {
-  font-weight: bold;
-  /* "bold" already resolves to medium (500), the heaviest weight of the font (there is no bold file, and fake bold is off), so a very thin stroke in
-     the text color makes the price a little heavier still */
-  -webkit-text-stroke: .3px currentColor;
-  paint-order: stroke fill;
-}
+/* Product page buy button: the price has the same typography as the rest of the button's text (Subheading), nothing forced; the crossed-out compare-at price
+   stays regular weight */
 .buy-buttons__price s {
   font-weight: normal;
-  -webkit-text-stroke: 0;
 }
 .button__content::part(content) {
   align-items: center;
@@ -3663,14 +3656,6 @@ model-media model-viewer, model-media .shopify-model-viewer-ui {
   -webkit-text-stroke: 0;
 }
 
-/* The slash of the sol sign ("S/.", snippets/price-list.liquid and the card's button): in Swiss 721 it is a hairline at every weight (about 125 units
-   thick against the 230 of a medium stem, on a 2048 grid), so next to the medium digits it looked light. A stroke of .05em around it (half outside
-   the outline on each side, the fill painted on top) brings it to the digits' thickness. Added to the price's own thin stroke. */
-.price-slash {
-  -webkit-text-stroke: calc(.05em + .3px) currentColor;
-  paint-order: stroke fill;
-}
-
 /* Product name in the card: it takes the theme's Subheading typography (snippets/product-card.liquid gives it the .subheading class), weight included. */
 
 /* The name in the product card is 2px bigger than the body text (only when the card's style is "body text", the theme's setting; the price keeps the body size) */
@@ -3773,11 +3758,6 @@ model-media model-viewer, model-media .shopify-model-viewer-ui {
   font-size: var(--subheading-font-size);
   letter-spacing: var(--subheading-letter-spacing);
   text-transform: var(--subheading-text-transform);
-}
-
-/* In the card the price has no extra stroke any more, so its slash only gets the part that matches the digits */
-.product-card__price .price-slash {
-  -webkit-text-stroke-width: .05em;
 }
 
 /* The card price has the same color as the product name (the full text color); only the crossed-out compare-at price and the unit price
@@ -4276,10 +4256,6 @@ model-media model-viewer, model-media .shopify-model-viewer-ui {
 
 .product-card__quick-buy-below--card s.pcb-amount {
   display: inline-block;
-}
-
-.product-card__quick-buy-price {
-  font-weight: 500;
 }
 
 /* "Buy now" when the button has room for "Buy now - S/. 139.00" on one line, just "Buy" when it does not (eg. two narrow cards per row): the
@@ -9471,8 +9447,6 @@ shopify-account::part(signed-out-avatar) {
   width: 100%;
   max-width: none;
   border-radius: 9999px;
-  /* The label is the body's size too (the theme's button font size is its own setting) */
-  font-size: var(--text-base);
 }
 
 /* Phones only: from 700px up (tablet and desktop) there is no sticky add-to-cart bar. */
