@@ -710,7 +710,14 @@ Colors and the shape of the round controls come from Theme settings > Controls.
   No stacking context on the stage (no isolation, z-index, transform...): the zoom view's media and its backdrop are position: fixed with their own z-index
   (snippets/media-zoom-style.liquid) and must compete with the rest of the page, not only inside the card, or the backdrop's blur ends up over the video.
   {%- endcomment -%}
+  {%- comment -%}
+  The card always fills the width of its column (width: 100%, justify-self: stretch). A grid item that has an aspect-ratio is NOT stretched across its
+  column by default: its width comes from its height instead, so when the panel next to it is taller than the card's own shape (many thumbnails, a long
+  phrase) the row grows, the card follows with the same width and sticks out of the section to the right.
+  {%- endcomment -%}
   #shopify-section-{{ section.id }} .ig-story__stage {
+    width: 100%;
+    justify-self: stretch;
     aspect-ratio: var(--ig-ratio);
     border-radius: var(--ig-radius) var(--ig-radius) 0 0;
     min-width: 0;
