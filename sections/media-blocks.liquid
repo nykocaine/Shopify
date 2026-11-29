@@ -446,11 +446,31 @@
       /* Weight 700. The theme's own font (Swiss 721) stops at 500, so its thickness is forced with an outline (below); with a font that has a real 700
          (Apercu, Satoshi, Rektorat: "Fuente de los títulos" of the section, which also applies to these numbers) they come out really bold. */
       font-weight: 700;
-      /* Forced thickness and outline: the block's "Grosor forzado" (the outline's width, as a share of the size) and "Color del borde" (empty = the
-         fill's color, so it only makes the number thicker); the fill is "Color de relleno". The outline is painted under the fill (paint-order), so
-         it grows the number outwards and the fill keeps its full shape. */
+      position: relative;
+      isolation: isolate;
+    }
+
+    {%- comment -%}
+    Forced thickness and outline: the block's "Grosor forzado" (the outline's width, as a share of the size) and "Color del borde" (empty = the fill's
+    color, so it only makes the number thicker); the fill is "Color de relleno". The outline is a copy of the number (the text comes from data-text)
+    painted BEHIND the real one, with the stroke on the copy only: the real number keeps its full fill and the outline grows outwards. It is the
+    same as "paint-order: stroke fill", but made with two layers because phones' browsers (iOS Safari) don't apply that property to normal text: there
+    the stroke was drawn over the fill and ate the letters, so the numbers looked wrong on phones.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} .media-stats__number::before {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      color: var(--media-stats-stroke-color, currentColor);
       -webkit-text-stroke: var(--media-stats-stroke-width, 0) var(--media-stats-stroke-color, currentColor);
-      paint-order: stroke fill;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    {%- comment -%}The "XX-Large" size of the big number is 35% bigger than the theme's XX-Large heading size{%- endcomment -%}
+    #shopify-section-{{ section.id }} .media-stats__number.h1 {
+      font-size: calc(var(--text-h1) * 1.35);
     }
 
     @media screen and (max-width: 699px) {
@@ -1703,7 +1723,15 @@
                         {%- if stat_number != blank or stat_label != blank -%}
                           <div class="media-stats__item">
                             {%- if stat_number != blank -%}
-                              <p class="media-stats__number {{ block.settings.number_size }}" style="--media-stats-number-size-mobile: var(--text-{{ block.settings.number_size_mobile | default: block.settings.number_size }});">{{ stat_number }}</p>
+                              {%- liquid
+                                assign stat_mobile_size = block.settings.number_size_mobile | default: block.settings.number_size
+                                assign stat_mobile_font = 'var(--text-' | append: stat_mobile_size | append: ')'
+
+                                if stat_mobile_size == 'h1'
+                                  assign stat_mobile_font = 'calc(var(--text-h1) * 1.35)'
+                                endif
+                              -%}
+                              <p class="media-stats__number {{ block.settings.number_size }}" data-text="{{ stat_number | strip_html | escape }}" style="--media-stats-number-size-mobile: {{ stat_mobile_font }};">{{ stat_number }}</p>
                             {%- endif -%}
 
                             {%- if stat_label != blank -%}
