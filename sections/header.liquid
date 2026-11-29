@@ -570,6 +570,23 @@
      Typography > Subheading: font, weight, letter spacing and capitals). They are not overridden here: only the logo text (.heading, above) is kept on
      the Body typeface. */
 
+  /* The picture next to one menu link (settings "Icono en un enlace del menú", snippets/menu-link-icon.liquid): inline with the text, centered on its line,
+     with a small space on the side that touches the text. */
+  .header__menu-icon {
+    display: inline-block;
+    max-width: none;
+    vertical-align: middle;
+    margin-inline: .4em;
+  }
+
+  .header__menu-icon:first-child {
+    margin-inline-start: 0;
+  }
+
+  .header__menu-icon:last-child {
+    margin-inline-end: 0;
+  }
+
   /* "Show text instead of icons" hides the icon on desktop entirely (it's md:hidden), so if the
      merchant leaves Account/Search/Cart text blank, that .subheading span renders empty. Since
      ".header__secondary-nav" is a flex row with a column-gap, an empty flex item still reserves
@@ -1040,7 +1057,7 @@ used when the page loads already scrolled (the header is meant to be solid then)
                 -%}
 
                 <a href="{{ link.url }}" class="block subheading link-reversed" {% if link.current %}aria-current="page"{% endif %} {% if open_dropdown_menu_in_sidebar and has_dropdown_menu %}aria-expanded="false" aria-controls="menu-dropdown-sidebar" data-link-position="{{ forloop.index }}" {% if section.settings.menu_open_trigger == 'hover' %}data-open-on-hover{% endif %}{% elsif has_dropdown_menu %}aria-expanded="false" aria-controls="{{ menu_id }}" {% if section.settings.menu_open_trigger == 'hover' %}data-open-on-hover{% endif %}{% endif %}>
-                  {{- link.title -}}
+                  {%- render 'menu-link-icon', title: link.title, place: 'before' -%}{{- link.title -}}{%- render 'menu-link-icon', title: link.title, place: 'after' -%}
                 </a>
 
                 {%- if has_dropdown_menu and open_dropdown_menu_in_sidebar == false -%}
@@ -1834,6 +1851,42 @@ used when the page loads already scrolled (the header is meant to be solid then)
       "id": "drawer_show_nested_menu_indicator",
       "label": "t:sections.header.drawer_show_nested_menu_indicator",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Icono en un enlace del menú"
+    },
+    {
+      "type": "text",
+      "id": "menu_icon_link",
+      "label": "Título del enlace",
+      "info": "El título del enlace del menú donde va el icono, tal como está escrito en el menú (ej. Navidad). Vacío = ningún icono."
+    },
+    {
+      "type": "image_picker",
+      "id": "menu_icon",
+      "label": "Icono (SVG o imagen)",
+      "info": "Un SVG, por ejemplo uno de Navidad. Se ve con sus propios colores."
+    },
+    {
+      "type": "select",
+      "id": "menu_icon_position",
+      "label": "Lado del texto",
+      "options": [
+        { "value": "before", "label": "Antes del texto" },
+        { "value": "after", "label": "Después del texto" }
+      ],
+      "default": "before"
+    },
+    {
+      "type": "range",
+      "id": "menu_icon_size",
+      "label": "Tamaño del icono",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
     },
     {
       "type": "header",

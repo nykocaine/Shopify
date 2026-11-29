@@ -1,0 +1,18 @@
+{%- doc -%}
+A small picture (an SVG for example a Christmas tree, or any image) next to ONE link of the header menu. The link is picked in the header's settings
+("Icono en un enlace del menú": the title of the menu link, as it is written in the menu, and the picture); the snippet prints the picture only when the
+link's title matches, and only on the side chosen there (before or after the text). It reads the header's settings: the header section renders it.
+
+@param {string} title - the title of the menu link being rendered
+@param {string} place - 'before' or 'after': the side of the text this call is for
+{%- enddoc -%}
+
+{%- liquid
+  assign menu_icon_target = section.settings.menu_icon_link | strip | downcase
+  assign menu_icon_title = title | strip | downcase
+  assign menu_icon_place = section.settings.menu_icon_position | default: 'before'
+-%}
+
+{%- if section.settings.menu_icon != blank and menu_icon_target != blank and menu_icon_target == menu_icon_title and menu_icon_place == place -%}
+  {{- section.settings.menu_icon | image_url: width: 160 | image_tag: loading: 'eager', alt: '', width: section.settings.menu_icon_size, class: 'header__menu-icon', style: 'width: ' | append: section.settings.menu_icon_size | append: 'px; height: auto;' -}}
+{%- endif -%}
