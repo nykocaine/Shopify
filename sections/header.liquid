@@ -555,26 +555,10 @@
     }
   {%- endif -%}
 
-  /* Menu links, Menu/Account/Search/Cart labels all use ".subheading" (its own
-     typography, separate from headings), and the logo text (when no logo image
-     is set) uses ".heading". The header should only ever inherit the Body Text
-     typeface, not Heading/Subheading - override the typeface here (family,
-     style, weight, letter-spacing, text-transform) on both classes so these
-     header texts fully inherit the Body typography instead, without touching
-     the global ".subheading"/".heading" rules used elsewhere in the theme.
-     Font-size/line-height are intentionally left alone (kept from whichever of
-     ".subheading"/".heading" is in play): there is no dedicated nav-sized
-     "--text-font-size" scale that would replace either one's own sizing.
-
-     The ".menu-drawer .subheading" selector (not scoped to this section's ID)
-     is needed on top of the section-scoped one: <header-menu-drawer append-to-body>
-     gets physically moved to be a direct child of <body> while open (see
-     "shouldAppendToBody" in theme.js), which takes it out of
-     "#shopify-section-{{ section.id }}" — so the Account link's text inside the
-     mobile drawer would otherwise fall back to the plain Subheading look. */
-  #shopify-section-{{ section.id }} .subheading,
-  #shopify-section-{{ section.id }} .heading,
-  .menu-drawer .subheading {
+  /* Menu links and the Menu/Account/Search/Cart labels use ".subheading", so they follow the theme's Subheading typography (see the note below). The logo
+     text (when no logo image is set) uses ".heading": it only ever inherits the Body Text typeface, not the Heading one, so its typeface (family, style,
+     weight, letter-spacing, text-transform) is overridden here, without touching the global ".heading" rule used elsewhere in the theme. */
+  #shopify-section-{{ section.id }} .heading {
     font-family: var(--text-font-family);
     font-style: var(--text-font-style);
     font-weight: var(--text-font-weight);
@@ -582,14 +566,9 @@
     text-transform: var(--text-transform);
   }
 
-  /* Menu texts (the menu links and the Search / Account / Cart labels) in bold capitals: the same weight as the row labels of the Info panel in Media Blocks
-     ("bold" takes the heaviest weight the theme's font has: Swiss 721, its Medium). Only the weight: the typeface stays the Body one set above. */
-  #shopify-section-{{ section.id }} .subheading,
-  .menu-drawer .subheading,
-  #shopify-section-{{ section.id }} .header__cart-count-text {
-    font-weight: bold;
-    text-transform: uppercase;
-  }
+  /* Menu texts (the menu links, the Menu / Account / Search / Cart labels and their count) take the theme's SUBHEADING typography (Theme settings >
+     Typography > Subheading: font, weight, letter spacing and capitals). They are not overridden here: only the logo text (.heading, above) is kept on
+     the Body typeface. */
 
   /* "Show text instead of icons" hides the icon on desktop entirely (it's md:hidden), so if the
      merchant leaves Account/Search/Cart text blank, that .subheading span renders empty. Since
@@ -741,9 +720,9 @@
   }
 
   #shopify-section-{{ section.id }} .header__cart-count-text {
-    font-family: var(--text-font-family);
-    font-style: var(--text-font-style);
-    font-weight: var(--text-font-weight);
+    font-family: inherit;
+    font-style: inherit;
+    font-weight: inherit;
   }
 
   {%- comment -%}
