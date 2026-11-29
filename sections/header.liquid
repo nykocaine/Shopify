@@ -580,7 +580,16 @@
        about 20% of it), so what is drawn is as tall as the capitals, and it sits on their baseline. "Tamaño del icono" scales it. */
     height: calc(.9em * var(--menu-icon-scale, 1));
     vertical-align: calc(-.09em * var(--menu-icon-scale, 1));
-    margin-inline: 1.1em;
+  }
+
+  /* The space is only on the side that touches the text. (There used to be "first-child / last-child" rules that zeroed the margin: the picture is the only
+     ELEMENT inside the link - the text is not one - so it was both first and last child and it never had any space.) */
+  .header__menu-icon--before {
+    margin-inline-end: 1.2em;
+  }
+
+  .header__menu-icon--after {
+    margin-inline-start: 1.2em;
   }
 
   @supports (height: 1cap) {
@@ -594,14 +603,6 @@
      here it stays inline, next to the text. */
   #shopify-section-{{ section.id }} .header__primary-nav .header__menu-icon {
     display: inline-block;
-  }
-
-  .header__menu-icon:first-child {
-    margin-inline-start: 0;
-  }
-
-  .header__menu-icon:last-child {
-    margin-inline-end: 0;
   }
 
   /* "Show text instead of icons" hides the icon on desktop entirely (it's md:hidden), so if the
