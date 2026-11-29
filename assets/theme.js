@@ -7552,7 +7552,8 @@ import { Delegate as Delegate11 } from "vendor";
 (function () {
   const MAX_ZOOM = 0.2;
   const FOOTER_LOGO = ".footer__big-logo--full img";
-  const SELECTOR = ".content-box__background-media img, " + FOOTER_LOGO;
+  // The footer's big logo does NOT take the effect: it stays still (full width), whatever the scroll. (It is not in this list.)
+  const SELECTOR = ".content-box__background-media img";
   // (not [class*="zoom"] / [class*="drawer"] on their own: the <body> carries classes like features--zoom-image and drawer-mobile-centered, which would exclude every image)
   const EXCLUDED = '.product-card, .product-list, .product-list__promo, .menu-promo, .drawer, [class*="-drawer"], [class*="drawer--"], .modal, [class*="-modal"], .popover, [class*="lightbox"], [class*="media-zoom"], video-media';
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
