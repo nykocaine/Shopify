@@ -143,9 +143,11 @@ This component is used to show the buy buttons
             assign button_content = 'product.general.add_to_cart_button' | t
           endif
 
-          capture button_price
-            render 'button-price', amount: product.selected_or_first_available_variant.price
-          endcapture
+          if settings.currency_code_enabled
+            assign button_price = product.selected_or_first_available_variant.price | money_with_currency | replace: '.00', ''
+          else
+            assign button_price = product.selected_or_first_available_variant.price | money_without_trailing_zeros
+          endif
 
           # content is rendered as raw HTML by button.liquid (no | escape there), so the <s> tag
           # below is safe to embed directly - shows the crossed-out compare-at price next to the

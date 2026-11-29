@@ -324,15 +324,19 @@ based on your desired layout (and remove most of the settings associated), and t
         if quick_buy_single
           assign button_label = 'product.general.add_to_cart_button' | t
 
-          capture button_price
-            render 'button-price', amount: product.selected_or_first_available_variant.price
-          endcapture
+          if settings.currency_code_enabled
+            assign button_price = product.selected_or_first_available_variant.price | money_with_currency | replace: '.00', ''
+          else
+            assign button_price = product.selected_or_first_available_variant.price | money_without_trailing_zeros
+          endif
         else
           assign button_label = 'product.general.choose_options' | t
 
-          capture button_price
-            render 'button-price', amount: product.price_min
-          endcapture
+          if settings.currency_code_enabled
+            assign button_price = product.price_min | money_with_currency | replace: '.00', ''
+          else
+            assign button_price = product.price_min | money_without_trailing_zeros
+          endif
         endif
 
         # The button under the info has the inside of the main product's add to cart button (snippets/buy-buttons.liquid): the label and the price are two separate
