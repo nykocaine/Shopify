@@ -11,7 +11,7 @@
   -%}
 
   <div class="content-box min-h-custom">
-    <div class="content-box__background-media with-overlay" style="--overlay: {{ block.settings.overlay_color.rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }}">
+    <div class="content-box__background-media with-overlay" style="--overlay: {{ block.settings.overlay_color.rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }}; --slide-position-desktop: {{ block.settings.video_position_desktop | default: 'center' }}; --slide-position-mobile: {{ block.settings.video_position_mobile | default: 'center' }}">
       {%- liquid
         if block.settings.video != blank
           if section.settings.autoplay and section.blocks.size > 1
@@ -65,6 +65,42 @@
       "type": "video",
       "id": "mobile_video",
       "label": "t:global.video.mobile_video"
+    },
+    {
+      "type": "select",
+      "id": "video_position_desktop",
+      "label": "Posición del video (escritorio)",
+      "info": "Qué parte del video se ve cuando se recorta para llenar el slide.",
+      "options": [
+        { "value": "center", "label": "Centro" },
+        { "value": "center top", "label": "Arriba" },
+        { "value": "center bottom", "label": "Abajo" },
+        { "value": "left center", "label": "Izquierda" },
+        { "value": "right center", "label": "Derecha" },
+        { "value": "left top", "label": "Arriba a la izquierda" },
+        { "value": "right top", "label": "Arriba a la derecha" },
+        { "value": "left bottom", "label": "Abajo a la izquierda" },
+        { "value": "right bottom", "label": "Abajo a la derecha" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "video_position_mobile",
+      "label": "Posición del video (móvil)",
+      "info": "Lo mismo, solo para móvil.",
+      "options": [
+        { "value": "center", "label": "Centro" },
+        { "value": "center top", "label": "Arriba" },
+        { "value": "center bottom", "label": "Abajo" },
+        { "value": "left center", "label": "Izquierda" },
+        { "value": "right center", "label": "Derecha" },
+        { "value": "left top", "label": "Arriba a la izquierda" },
+        { "value": "right top", "label": "Arriba a la derecha" },
+        { "value": "left bottom", "label": "Abajo a la izquierda" },
+        { "value": "right bottom", "label": "Abajo a la derecha" }
+      ],
+      "default": "center"
     },
     {
       "type": "url",
