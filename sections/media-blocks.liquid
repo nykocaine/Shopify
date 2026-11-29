@@ -443,29 +443,11 @@
     #shopify-section-{{ section.id }} .media-stats__number {
       color: var(--media-stats-number-color, inherit);
       line-height: 1.05;
-      /* Weight 700. The theme's own font (Swiss 721) stops at 500, so its thickness is forced with an outline (below); with a font that has a real 700
-         (Apercu, Satoshi, Rektorat: "Fuente de los títulos" of the section, which also applies to these numbers) they come out really bold. */
-      font-weight: 700;
-      position: relative;
-      isolation: isolate;
-    }
-
-    {%- comment -%}
-    Forced thickness and outline: the block's "Grosor forzado" (the outline's width, as a share of the size) and "Color del borde" (empty = the fill's
-    color, so it only makes the number thicker); the fill is "Color de relleno". The outline is a copy of the number (the text comes from data-text)
-    painted BEHIND the real one, with the stroke on the copy only: the real number keeps its full fill and the outline grows outwards. It is the
-    same as "paint-order: stroke fill", but made with two layers because phones' browsers (iOS Safari) don't apply that property to normal text: there
-    the stroke was drawn over the fill and ate the letters, so the numbers looked wrong on phones.
-    {%- endcomment -%}
-    #shopify-section-{{ section.id }} .media-stats__number::before {
-      content: attr(data-text);
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      color: var(--media-stats-stroke-color, currentColor);
-      -webkit-text-stroke: var(--media-stats-stroke-width, 0) var(--media-stats-stroke-color, currentColor);
-      pointer-events: none;
-      user-select: none;
+      /* The typeface and the weight of the big numbers are the theme's Subheading ones (Theme settings > Typography > Subheading): no thickness is added
+         to them. The size comes from the block's "Tamaño del número grande". */
+      font-family: var(--subheading-font-family);
+      font-style: var(--subheading-font-style);
+      font-weight: var(--subheading-font-weight);
     }
 
     {%- comment -%}The "XX-Large" size of the big number is 10% bigger than the theme's XX-Large heading size{%- endcomment -%}
@@ -561,7 +543,7 @@
     {%- endcomment -%}
     {%- if title_font_section != 'theme' -%}
       {%- capture title_font_family -%}{%- render 'own-font-family', font: title_font_section -%}{%- endcapture -%}
-      #shopify-section-{{ section.id }} :is(h1, h2, h3, h4, h5, h6, .media-stats__number) {
+      #shopify-section-{{ section.id }} :is(h1, h2, h3, h4, h5, h6) {
         font-family: {{ title_font_family }};
       }
     {%- endif -%}
@@ -1693,23 +1675,6 @@
                       if block.settings.number_color != blank and block.settings.number_color != 'rgba(0,0,0,0)'
                         assign stats_style = stats_style | append: '--media-stats-number-color: ' | append: block.settings.number_color | append: ';'
                       endif
-
-                      if block.settings.number_stroke_color != blank and block.settings.number_stroke_color != 'rgba(0,0,0,0)'
-                        assign stats_style = stats_style | append: '--media-stats-stroke-color: ' | append: block.settings.number_stroke_color | append: ';'
-                      endif
-
-                      case block.settings.number_stroke
-                        when 'none'
-                          assign stats_stroke_width = '0em'
-                        when 'thin'
-                          assign stats_stroke_width = '.03em'
-                        when 'thick'
-                          assign stats_stroke_width = '.08em'
-                        else
-                          assign stats_stroke_width = '.05em'
-                      endcase
-
-                      assign stats_style = stats_style | append: '--media-stats-stroke-width: ' | append: stats_stroke_width | append: ';'
                     -%}
                     <div class="media-stats" style="{{ stats_style }}">
                       {%- for i in (1..4) -%}
@@ -1731,7 +1696,7 @@
                                   assign stat_mobile_font = 'calc(var(--text-h1) * 1.1)'
                                 endif
                               -%}
-                              <p class="media-stats__number {{ block.settings.number_size }}" data-text="{{ stat_number | strip_html | escape }}" style="--media-stats-number-size-mobile: {{ stat_mobile_font }};">{{ stat_number }}</p>
+                              <p class="media-stats__number {{ block.settings.number_size }}" style="--media-stats-number-size-mobile: {{ stat_mobile_font }};">{{ stat_number }}</p>
                             {%- endif -%}
 
                             {%- if stat_label != blank -%}
@@ -2505,7 +2470,7 @@
       "type": "select",
       "id": "title_font",
       "label": "Fuente de los títulos",
-      "info": "Para todos los títulos de la sección y los números grandes de Estadísticas. Las fuentes propias de la tienda; \"Heading del tema\" deja la del tema.",
+      "info": "Para todos los títulos de la sección. Las fuentes propias de la tienda; \"Heading del tema\" deja la del tema.",
       "options": [
         { "value": "theme", "label": "Heading del tema" },
         { "value": "swiss", "label": "Swiss 721" },
@@ -4753,28 +4718,8 @@
         {
           "type": "color",
           "id": "number_color",
-          "label": "Color de relleno del número grande",
+          "label": "Color del número grande",
           "info": "Vacío usa el color del texto del esquema."
-        },
-        {
-          "type": "select",
-          "id": "number_stroke",
-          "label": "Grosor forzado del número (borde)",
-          "info": "Engorda el número dibujándole un borde, útil en Swiss 721, que no tiene negrita.",
-          "options": [
-            { "value": "none", "label": "Ninguno" },
-            { "value": "thin", "label": "Fino" },
-            { "value": "medium", "label": "Medio" },
-            { "value": "thick", "label": "Grueso" }
-          ],
-          "default": "medium"
-        },
-        {
-          "type": "color",
-          "id": "number_stroke_color",
-          "label": "Color del borde del número",
-          "info": "Vacío usa el mismo color del relleno (solo lo engorda). Con otro color se ve el contorno.",
-          "visible_if": "{{ block.settings.number_stroke != 'none' }}"
         },
         {
           "type": "header",
