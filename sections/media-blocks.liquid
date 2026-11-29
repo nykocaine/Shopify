@@ -446,11 +446,11 @@
       /* Weight 700. The theme's own font (Swiss 721) stops at 500, so its thickness is forced with an outline (below); with a font that has a real 700
          (Apercu, Satoshi, Rektorat: "Fuente de los títulos" of the section, which also applies to these numbers) they come out really bold. */
       font-weight: 700;
-      /* Forced thickness: the number itself gets thicker. A stroke in the SAME color as the fill (the block's "Grosor del número", as a share of the
-         size) grows the letters, so it is the number that is thicker, not an outline. Optionally a thin outline in another color around the thickened
-         number (the block's "Color del borde", 1px, from drop-shadows with no blur); without a border color there is none. */
-      -webkit-text-stroke: var(--media-stats-stroke-width, 0) currentColor;
-      filter: var(--media-stats-outline, none);
+      /* Forced thickness and outline: the block's "Grosor forzado" (the outline's width, as a share of the size) and "Color del borde" (empty = the
+         fill's color, so it only makes the number thicker); the fill is "Color de relleno". The outline is painted under the fill (paint-order), so
+         it grows the number outwards and the fill keeps its full shape. */
+      -webkit-text-stroke: var(--media-stats-stroke-width, 0) var(--media-stats-stroke-color, currentColor);
+      paint-order: stroke fill;
     }
 
     @media screen and (max-width: 699px) {
@@ -1675,20 +1675,18 @@
                       endif
 
                       if block.settings.number_stroke_color != blank and block.settings.number_stroke_color != 'rgba(0,0,0,0)'
-                        assign stats_outline_color = block.settings.number_stroke_color
-                        assign stats_outline = 'drop-shadow(1px 0 0 ' | append: stats_outline_color | append: ') drop-shadow(-1px 0 0 ' | append: stats_outline_color | append: ') drop-shadow(0 1px 0 ' | append: stats_outline_color | append: ') drop-shadow(0 -1px 0 ' | append: stats_outline_color | append: ')'
-                        assign stats_style = stats_style | append: '--media-stats-outline: ' | append: stats_outline | append: ';'
+                        assign stats_style = stats_style | append: '--media-stats-stroke-color: ' | append: block.settings.number_stroke_color | append: ';'
                       endif
 
                       case block.settings.number_stroke
                         when 'none'
                           assign stats_stroke_width = '0em'
                         when 'thin'
-                          assign stats_stroke_width = '.04em'
+                          assign stats_stroke_width = '.03em'
                         when 'thick'
-                          assign stats_stroke_width = '.11em'
+                          assign stats_stroke_width = '.08em'
                         else
-                          assign stats_stroke_width = '.07em'
+                          assign stats_stroke_width = '.05em'
                       endcase
 
                       assign stats_style = stats_style | append: '--media-stats-stroke-width: ' | append: stats_stroke_width | append: ';'
@@ -4733,8 +4731,8 @@
         {
           "type": "select",
           "id": "number_stroke",
-          "label": "Grosor del número (forzado)",
-          "info": "Engorda el propio número, con su mismo color. Útil en Swiss 721, que no tiene negrita.",
+          "label": "Grosor forzado del número (borde)",
+          "info": "Engorda el número dibujándole un borde, útil en Swiss 721, que no tiene negrita.",
           "options": [
             { "value": "none", "label": "Ninguno" },
             { "value": "thin", "label": "Fino" },
@@ -4746,8 +4744,8 @@
         {
           "type": "color",
           "id": "number_stroke_color",
-          "label": "Color del borde del número (contorno fino)",
-          "info": "Opcional: un contorno de 1 px de este color alrededor del número. Vacío = sin borde.",
+          "label": "Color del borde del número",
+          "info": "Vacío usa el mismo color del relleno (solo lo engorda). Con otro color se ve el contorno.",
           "visible_if": "{{ block.settings.number_stroke != 'none' }}"
         },
         {
