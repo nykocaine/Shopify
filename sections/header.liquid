@@ -575,8 +575,19 @@
   .header__menu-icon {
     display: inline-block;
     max-width: none;
-    vertical-align: middle;
-    margin-inline: .75em;
+    width: auto;
+    /* The height follows the LETTERS of the link: the drawing is a little bigger than the capital letters (its own margin inside the box is
+       about 20% of it), so what is drawn is as tall as the capitals, and it sits on their baseline. "Tamaño del icono" scales it. */
+    height: calc(.9em * var(--menu-icon-scale, 1));
+    vertical-align: calc(-.09em * var(--menu-icon-scale, 1));
+    margin-inline: 1.1em;
+  }
+
+  @supports (height: 1cap) {
+    .header__menu-icon {
+      height: calc(1.25cap * var(--menu-icon-scale, 1));
+      vertical-align: calc(-.12cap * var(--menu-icon-scale, 1));
+    }
   }
 
   /* The rule above for the header's icons (".header__primary-nav svg { display: block }") would put this picture on a line of its own, under the text:
@@ -1914,13 +1925,14 @@ used when the page loads already scrolled (the header is meant to be solid then)
     },
     {
       "type": "range",
-      "id": "menu_icon_size",
+      "id": "menu_icon_scale",
       "label": "Tamaño del icono",
-      "min": 12,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 20
+      "info": "Sigue el alto de las letras del enlace: 100% es del alto de las mayúsculas.",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "%",
+      "default": 100
     },
     {
       "type": "header",

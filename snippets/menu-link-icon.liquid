@@ -16,7 +16,7 @@ The list: bow, snowflake, ornament, candy cane, stocking, gift, star, sparkles, 
   assign menu_icon_title = title | strip | downcase
   assign menu_icon_place = section.settings.menu_icon_position | default: 'before'
   assign menu_icon_type = section.settings.menu_icon_type | default: 'upload'
-  assign menu_icon_size = section.settings.menu_icon_size | default: 20
+  assign menu_icon_scale = section.settings.menu_icon_scale | default: 100 | divided_by: 100.0
   assign menu_icon_show = false
 
   if menu_icon_target != blank and menu_icon_target == menu_icon_title and menu_icon_place == place
@@ -30,9 +30,9 @@ The list: bow, snowflake, ornament, candy cane, stocking, gift, star, sparkles, 
 
 {%- if menu_icon_show -%}
   {%- if menu_icon_type == 'upload' -%}
-    {{- section.settings.menu_icon | image_url: width: 160 | image_tag: loading: 'eager', alt: '', width: menu_icon_size, class: 'header__menu-icon', style: 'width: ' | append: menu_icon_size | append: 'px; height: auto;' -}}
+    {{- section.settings.menu_icon | image_url: width: 160 | image_tag: loading: 'eager', alt: '', class: 'header__menu-icon', style: '--menu-icon-scale: ' | append: menu_icon_scale | append: ';' -}}
   {%- else -%}
-    <svg class="header__menu-icon" width="{{ menu_icon_size }}" height="{{ menu_icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"{% if section.settings.menu_icon_color != blank and section.settings.menu_icon_color != 'rgba(0,0,0,0)' %} style="color: {{ section.settings.menu_icon_color }};"{% endif %}>
+    <svg class="header__menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="--menu-icon-scale: {{ menu_icon_scale }};{% if section.settings.menu_icon_color != blank and section.settings.menu_icon_color != 'rgba(0,0,0,0)' %} color: {{ section.settings.menu_icon_color }};{% endif %}">
       {%- case menu_icon_type -%}
         {%- when 'bow' -%}
           <path d="M12 12C8 6.5 3 6.5 3 10.2 3 13.8 8 13.6 12 12Zm0 0c4-5.500 9-5.500 9-1.800 0 3.600-5 3.400-9 1.800Z"/>
