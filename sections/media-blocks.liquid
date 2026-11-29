@@ -1593,7 +1593,14 @@
                       {%- endif -%}
 
                       {%- if block.settings[title_key] != blank -%}
-                        {%- render 'heading', content: block.settings[title_key], style: block.settings[tag_key] -%}
+                        {%- comment -%}
+                        The title is a rich text so Enter starts a new line: its paragraphs become lines of the same heading (a <br> between them) instead of
+                        <p> blocks inside the heading.
+                        {%- endcomment -%}
+                        {%- liquid
+                          assign card_title = block.settings[title_key] | strip_newlines | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>'
+                        -%}
+                        {%- render 'heading', content: card_title, style: block.settings[tag_key] -%}
                       {%- endif -%}
 
                       {%- if block.settings[text_key] != blank -%}
@@ -4342,9 +4349,10 @@
           "label": "Subtítulo"
         },
         {
-          "type": "inline_richtext",
+          "type": "richtext",
           "id": "first_title",
-          "label": "Título"
+          "label": "Título",
+          "info": "Enter baja a otra línea: cada línea queda una bajo la otra (ej. \"puffy,\" y debajo \"tired skin\")."
         },
         {
           "type": "select",
@@ -4476,9 +4484,10 @@
           "label": "Subtítulo"
         },
         {
-          "type": "inline_richtext",
+          "type": "richtext",
           "id": "second_title",
-          "label": "Título"
+          "label": "Título",
+          "info": "Enter baja a otra línea: cada línea queda una bajo la otra (ej. \"puffy,\" y debajo \"tired skin\")."
         },
         {
           "type": "select",
