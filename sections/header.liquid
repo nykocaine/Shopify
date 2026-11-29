@@ -1863,10 +1863,38 @@ used when the page loads already scrolled (the header is meant to be solid then)
       "info": "El título del enlace del menú donde va el icono, tal como está escrito en el menú (ej. Navidad). Vacío = ningún icono."
     },
     {
+      "type": "select",
+      "id": "menu_icon_type",
+      "label": "Icono",
+      "options": [
+        { "value": "upload", "label": "Mi propio SVG o imagen (subir)" },
+        { "value": "bow", "label": "Moño" },
+        { "value": "snowflake", "label": "Copo de nieve" },
+        { "value": "ornament", "label": "Esfera navideña" },
+        { "value": "candy_cane", "label": "Bastón de caramelo" },
+        { "value": "stocking", "label": "Media navideña" },
+        { "value": "gift", "label": "Regalo" },
+        { "value": "star", "label": "Estrella" },
+        { "value": "sparkles", "label": "Destellos" },
+        { "value": "tree", "label": "Árbol de Navidad" },
+        { "value": "heart", "label": "Corazón" },
+        { "value": "santa_hat", "label": "Gorro de Papá Noel" }
+      ],
+      "default": "upload"
+    },
+    {
       "type": "image_picker",
       "id": "menu_icon",
-      "label": "Icono (SVG o imagen)",
-      "info": "Un SVG, por ejemplo uno de Navidad. Se ve con sus propios colores."
+      "label": "Mi SVG o imagen",
+      "info": "Un SVG, por ejemplo uno de Navidad. Se ve con sus propios colores.",
+      "visible_if": "{{ section.settings.menu_icon_type == 'upload' }}"
+    },
+    {
+      "type": "color",
+      "id": "menu_icon_color",
+      "label": "Color del icono",
+      "info": "Vacío: el mismo color del texto del menú. Solo para los iconos de la lista.",
+      "visible_if": "{{ section.settings.menu_icon_type != 'upload' }}"
     },
     {
       "type": "select",
