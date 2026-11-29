@@ -904,12 +904,11 @@
     }
 
     {%- comment -%}
-    Row labels in bold ("bold" takes the heaviest weight the theme's font has: Swiss 721, medium, only slightly heavier than regular) and with the
+    Row labels: they take the theme's Subheading typography (the .subheading class on each label: font, weight, capitals), no forced bold, and the
     same color as the panel's title: they use the "Title color" of the block (--info-panel-title-color), or the scheme's text color when that is empty.
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .info-panel__list-item-label {
       color: var(--info-panel-title-color, inherit);
-      font-weight: bold;
     }
 
     {%- comment -%}The text of each row (ingredients and the like) at 75% of the scheme's text color, softer than the bold labels; the same as the Instagram feed's panel{%- endcomment -%}
@@ -1983,7 +1982,7 @@
                                 {%- if item_label != blank or item_content != blank -%}
                                   <div class="info-panel__list-item">
                                     {%- if item_label != blank -%}
-                                      <div class="info-panel__list-item-label">{{ item_label }}</div>
+                                      <div class="info-panel__list-item-label subheading">{{ item_label }}</div>
                                     {%- endif -%}
 
                                     {%- if item_content != blank -%}
