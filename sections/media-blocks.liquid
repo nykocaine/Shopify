@@ -526,6 +526,14 @@
           {%- assign words_fonts_used = words_fonts_used | append: ',' | append: title_block_font -%}
         {%- endunless -%}
       {%- endif -%}
+
+      {%- assign number_block_font = title_block.settings.number_font -%}
+
+      {%- if number_block_font != blank and number_block_font != 'theme' -%}
+        {%- unless words_fonts_used contains number_block_font -%}
+          {%- assign words_fonts_used = words_fonts_used | append: ',' | append: number_block_font -%}
+        {%- endunless -%}
+      {%- endif -%}
     {%- endfor -%}
 
     {%- if words_fonts_used contains 'rektorat' -%}
@@ -572,6 +580,16 @@
         {%- capture title_block_family -%}{%- render 'own-font-family', font: title_block_font -%}{%- endcapture -%}
         #block-{{ title_block.id }} :is(h1, h2, h3, h4, h5, h6) {
           font-family: {{ title_block_family }};
+        }
+      {%- endif -%}
+
+      {%- comment -%}Statistics: the font of the big numbers is picked in the block ("Fuente del número grande"); "Subheading del tema" leaves the theme's{%- endcomment -%}
+      {%- assign number_block_font = title_block.settings.number_font -%}
+
+      {%- if number_block_font != blank and number_block_font != 'theme' -%}
+        {%- capture number_block_family -%}{%- render 'own-font-family', font: number_block_font -%}{%- endcapture -%}
+        #block-{{ title_block.id }} .media-stats__number {
+          font-family: {{ number_block_family }};
         }
       {%- endif -%}
     {%- endfor -%}
@@ -4748,6 +4766,20 @@
             }
           ],
           "default": "h2"
+        },
+        {
+          "type": "select",
+          "id": "number_font",
+          "label": "Fuente del número grande",
+          "info": "Las fuentes propias de la tienda. \"Subheading del tema\" usa la del Subheading, con su grosor.",
+          "options": [
+            { "value": "theme", "label": "Subheading del tema" },
+            { "value": "swiss", "label": "Swiss 721" },
+            { "value": "apercu", "label": "Apercu" },
+            { "value": "satoshi", "label": "Satoshi" },
+            { "value": "rektorat", "label": "Rektorat" }
+          ],
+          "default": "theme"
         },
         {
           "type": "color",
