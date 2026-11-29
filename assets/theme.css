@@ -3650,9 +3650,13 @@ model-media model-viewer, model-media .shopify-model-viewer-ui {
    never bold, and the same color/opacity as .product-subtitle above (.7 alpha), explicitly, rather
    than relying on inheritance for the weight and a dimmer .6 alpha from .text-subdued. */
 .product-card__price {
-  /* A little bolder than the body text: medium (500), the heaviest Swiss weight installed (light 300, regular 400, medium 500), with no extra
-     stroke (it was a little too heavy) */
-  font-weight: 500;
+  /* The price takes the theme's Subheading typography (font, weight, size, letter spacing, capitals), like the product's name */
+  font-family: var(--subheading-font-family);
+  font-style: var(--subheading-font-style);
+  font-weight: var(--subheading-font-weight);
+  font-size: var(--subheading-font-size);
+  letter-spacing: var(--subheading-letter-spacing);
+  text-transform: var(--subheading-text-transform);
 }
 
 .product-card__price s {
@@ -3760,15 +3764,15 @@ model-media model-viewer, model-media .shopify-model-viewer-ui {
   }
 }
 
-/* The price looks like the name (reference: the name on the left, the price on the right, the same text): the body text size, same weight
-   (medium 500 + the thin stroke) and same color. More specific than the "split" rule in css-variables.liquid, which set the price to the
+/* The price looks like the name (reference: the name on the left, the price on the right, the same text): the Subheading typography, same color. More specific than the "split" rule in css-variables.liquid, which set the price to the
    plain body text weight. The crossed-out compare-at price keeps its soft color. */
 .product-card__info price-list .product-card__price {
-  font-size: var(--text-base);
-}
-
-.product-card__info price-list .product-card__price:not(.product-card__price--subdued) {
-  font-weight: 500;
+  font-family: var(--subheading-font-family);
+  font-style: var(--subheading-font-style);
+  font-weight: var(--subheading-font-weight);
+  font-size: var(--subheading-font-size);
+  letter-spacing: var(--subheading-letter-spacing);
+  text-transform: var(--subheading-text-transform);
 }
 
 /* In the card the price has no extra stroke any more, so its slash only gets the part that matches the digits */
@@ -3786,12 +3790,11 @@ model-media model-viewer, model-media .shopify-model-viewer-ui {
   color: rgb(var(--text-color));
 }
 
-/* Product cards should only ever inherit the Body Text typeface, never Heading/Subheading - the
-   "Product card style" setting (product-card.liquid) still picks ".subheading"/".heading" for the
-   title/vendor/swatch "+N more" label depending on merchant choice, purely for their font-size;
-   this overrides the typeface itself (family/style/weight/letter-spacing/text-transform) back to
-   Body Text on both, without touching the global ".subheading"/".heading" rules used elsewhere. */
-.product-card .subheading,
+/* Product cards inherit the Body Text typeface for the vendor / swatch "+N more" label and the like (".subheading" / ".heading" are picked by the
+   "Product card style" setting in product-card.liquid purely for their font-size; this overrides the typeface itself - family/style/weight/
+   letter-spacing/text-transform - back to Body Text, without touching the global ".subheading"/".heading" rules used elsewhere).
+   NOT for the product's name (.product-title) nor the price: those take the theme's Subheading typography, as it is. */
+.product-card .subheading:not(.product-title),
 .product-card .heading {
   font-family: var(--text-font-family);
   font-style: var(--text-font-style);

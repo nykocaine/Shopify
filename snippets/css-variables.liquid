@@ -733,13 +733,15 @@ note that this may have impact on different places.
   {%- endfor -%}
 
   {%- if settings.product_card_info_horizontal_alignment == 'split' -%}
-    /* Make the price match the product subtitle's size/weight, since in the
-       "split" layout the price sits at the same height as the subtitle (see
-       .product-subtitle in theme.css). Scoped to product cards only. */
+    /* The price matches the product's name: the theme's Subheading typography (the name has the .subheading class). Scoped to product cards only. */
     .product-card__info price-list sale-price,
     .product-card__info price-list compare-at-price {
-      font-size: var(--text-base);
-      font-weight: var(--text-font-weight);
+      font-family: var(--subheading-font-family);
+      font-style: var(--subheading-font-style);
+      font-weight: var(--subheading-font-weight);
+      font-size: var(--subheading-font-size);
+      letter-spacing: var(--subheading-letter-spacing);
+      text-transform: var(--subheading-text-transform);
     }
   {%- endif -%}
 
