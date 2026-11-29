@@ -1,0 +1,27 @@
+{%- doc -%}
+The price for the inside of a buy button, with only the NUMBER in bold: the prefix (or suffix) of the price - the currency symbol or code, like "S/." or
+"USD" - keeps the button's normal weight. Follows the theme's "show currency code" setting and prints no trailing zeros ("S/. 149", not "S/. 149.00").
+Prints the price only (no tags around the whole), the number inside <b class="button-price__number">.
+
+@param {number} amount - the price, in cents (a Shopify money value)
+{%- enddoc -%}
+
+{%- liquid
+  if settings.currency_code_enabled
+    assign price_text = amount | money_with_currency | replace: '.00', ''
+  else
+    assign price_text = amount | money_without_trailing_zeros
+  endif
+
+  assign price_number = amount | money_without_currency | replace: '.00', ''
+  assign price_bold = '<b class="button-price__number">' | append: price_number | append: '</b>'
+
+  if price_number != blank and price_text contains price_number
+    assign price_parts = price_text | split: price_number
+    assign price_prefix = price_parts[0]
+    assign price_suffix = price_parts[1]
+    echo price_prefix | append: price_bold | append: price_suffix
+  else
+    echo price_text
+  endif
+-%}

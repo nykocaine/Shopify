@@ -33,11 +33,9 @@ This component is used to render the sticky add to cart.
           assign button_label = 'Comprar'
           assign disabled = false
 
-          if settings.currency_code_enabled
-            assign button_price = variant.price | money_with_currency | replace: '.00', ''
-          else
-            assign button_price = variant.price | money_without_trailing_zeros
-          endif
+          capture button_price
+            render 'button-price', amount: variant.price
+          endcapture
 
           if variant.compare_at_price > variant.price
             if settings.currency_code_enabled
