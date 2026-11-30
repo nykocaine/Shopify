@@ -8351,12 +8351,12 @@ shopify-account::part(signed-out-avatar) {
 
   .menu-drawer::part(content) {
     position: fixed;
-    inset-block-start: calc(var(--menu-offset-top, 0px) + .5rem);
+    inset-block-start: var(--menu-offset-top, 0px);
     inset-block-end: auto;
     inset-inline: var(--menu-offset-left, var(--container-gutter)) var(--menu-offset-right, var(--container-gutter)); /* the header card's own side margins (written by theme.js when it opens) */
     width: auto;
     /* All the height that is left under the header, down to the bottom gap every floating drawer keeps from the screen's edge. */
-    height: calc(100dvh - var(--menu-offset-top, 0px) - .5rem - var(--drawer-block-gap));
+    height: calc(100dvh - var(--menu-offset-top, 0px) - var(--drawer-block-gap));
     max-width: none;
     border-block-start: none;
     border-radius: var(--drawer-border-radius);
@@ -8364,8 +8364,12 @@ shopify-account::part(signed-out-avatar) {
 }
 
 @media screen and (max-width: 999px) {
+  /* Phones: no veil over the page behind the menu: it is plain white (opaque, no blur), like the strip behind the header above it. And the menu
+     touches the header (no gap between the two): its top is the header's bottom edge. */
   .drawer-mobile-centered .menu-drawer::part(overlay) {
-    background: var(--drawer-mobile-overlay-color, rgb(var(--page-overlay)));
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     z-index: 999;
   }
 
@@ -8394,10 +8398,10 @@ shopify-account::part(signed-out-avatar) {
      page's height). */
   .drawer-mobile-centered .menu-drawer::part(content) {
     position: fixed;
-    inset-block-start: calc(var(--menu-offset-top, 0px) + .5rem);
+    inset-block-start: var(--menu-offset-top, 0px);
     inset-block-end: auto;
     inset-inline: var(--menu-offset-left, var(--container-gutter)) var(--menu-offset-right, var(--container-gutter)); /* the header card's own side margins (written by theme.js when it opens) */
-    height: calc(100dvh - var(--menu-offset-top, 0px) - .5rem - var(--drawer-block-gap));
+    height: calc(100dvh - var(--menu-offset-top, 0px) - var(--drawer-block-gap));
     border-radius: var(--drawer-border-radius);
   }
 }
