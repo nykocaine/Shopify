@@ -21,6 +21,19 @@
     corners (--drawer-border-radius). --menu-offset-top (the header's current bottom edge) is written by the script
     below. The #cart-drawer id wins over the generic ".drawer-mobile-centered" floating-card rules.
     {%- endcomment -%}
+    {%- comment -%}
+    Inner margins of the cart drawer, stated here on the drawer itself with the same formula as the theme (page margin + .5rem), in case the generic ones
+    (.drawer in theme.css) do not reach it: header, body and footer all have them, on every screen size.
+    {%- endcomment -%}
+    #cart-drawer {
+      --drawer-header-padding-block: calc(var(--container-gutter) + .5rem);
+      --drawer-header-padding-inline: calc(var(--container-gutter) + .5rem);
+      --drawer-body-padding-block: calc(var(--container-gutter) + .5rem);
+      --drawer-body-padding-inline: calc(var(--container-gutter) + .5rem);
+      --drawer-footer-padding-block: calc(var(--container-gutter) + .5rem);
+      --drawer-footer-padding-inline: calc(var(--container-gutter) + .5rem);
+    }
+
     @media screen and (max-width: 699px) {
       #cart-drawer::part(overlay) {
         inset-block-start: calc(var(--menu-offset-top, 0px) - 1px); /* tucks 1px under the header's bottom edge: its measured bottom is rounded, which could leave a hairline showing the page */
