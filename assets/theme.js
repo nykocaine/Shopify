@@ -6299,6 +6299,13 @@ calculateOffsets_fn = function() {
   const dpr = window.devicePixelRatio || 1;
   const offsetTop = header ? Math.max(Math.round(header.getBoundingClientRect().bottom * dpr) / dpr, 0) : 0;
   this.style.setProperty("--menu-offset-top", `${offsetTop}px`);
+  // The side margins of the floating drawer on phones are the header's own: the card lines up with the header card above it, whatever its margin is
+  if (header) {
+    const rect = header.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    this.style.setProperty("--menu-offset-left", `${Math.max(rect.left, 0)}px`);
+    this.style.setProperty("--menu-offset-right", `${Math.max(viewportWidth - rect.right, 0)}px`);
+  }
 };
 var HeaderMenuDrawerPanel = class extends HTMLElement {
   async show({ initial = true } = {}) {
