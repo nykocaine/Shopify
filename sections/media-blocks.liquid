@@ -308,8 +308,16 @@
     #shopify-section-{{ section.id }} .media-blocks__split .prose {
       color: #fff;
       --prose-default-spacing: .5rem;
-      --prose-heading-spacing: .25rem;
+      --prose-heading-spacing: .5rem;
       --prose-subheading-spacing: .5rem;
+    }
+
+    {%- comment -%}
+    The space between the small line (subheading) and the paragraph under it is half of the theme's: the theme sets it with
+    `.subheading + heading { margin-block-start: var(--prose-combination-subheading-heading-spacing) }`, a variable that is different on phones and on desktop.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} .media-blocks__split .prose .subheading + :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .h7) {
+      margin-block-start: calc(var(--prose-combination-subheading-heading-spacing) / 2);
     }
 
     #shopify-section-{{ section.id }} .media-blocks__split .subheading-badge {
@@ -1685,7 +1693,7 @@
                         {%- liquid
                           assign card_title = block.settings[title_key] | strip_newlines | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>'
                         -%}
-                        {%- render 'heading', content: card_title -%}
+                        {%- render 'heading', content: card_title, style: 'h4' -%}
                       {%- endif -%}
 
                       {%- if block.settings[text_key] != blank -%}
