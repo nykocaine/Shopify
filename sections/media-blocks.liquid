@@ -281,7 +281,7 @@
     - the corners where they face each other are square: the bottom corners of the upper image and the top corners of the lower one (the outer
       corners keep the section's radius);
     - the texts are plain white text at the bottom of each image: the small line (the "subheading") with the theme's Subheading typography (font, weight, capitals), with no badge, and the title big,
-      bold and with tight lines. Their weight is the heaviest the theme font has (Swiss 721 has 500 as its highest).
+      bold, with tight lines, in lowercase and in the body font (not the heading font). Their weight is the heaviest the theme font has (Swiss 721 has 500 as its highest).
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-blocks__split {
       gap: calc(var(--media-blocks-split-gap) * 3);
@@ -326,8 +326,10 @@
 
     #shopify-section-{{ section.id }} .media-blocks__split .prose :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .h7) {
       color: #fff;
+      font-family: var(--text-font-family);
       font-weight: 700;
       line-height: 1.05;
+      text-transform: lowercase;
     }
 
     {%- if section.settings.stack_on_mobile -%}
