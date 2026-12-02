@@ -54,6 +54,21 @@ Colors and the shape of the round controls come from Theme settings > Controls.
   # gets as many columns as it needs so that the thumbnails never take a third row (12 videos, the maximum, make 2 rows of 6).
   assign thumb_columns_mobile = story_count | plus: 1 | divided_by: 2 | at_least: 5
 
+  # Tablet and desktop: the thumbnails are spread over the whole width of the panel (the columns are spaced out, not packed to the left with an empty
+  # space on the right) and take at most two rows: up to 6 videos go in one row (one column each), from the 7th video on two rows with half of
+  # them in each (7 videos: 4 + 3, 9: 5 + 4, 12: 6 + 6). With 3 videos or fewer they stay together at the left.
+  assign thumb_columns_desktop = story_count
+
+  if story_count > 6
+    assign thumb_columns_desktop = story_count | plus: 1 | divided_by: 2
+  endif
+
+  assign thumb_justify_desktop = 'start'
+
+  if story_count > 3
+    assign thumb_justify_desktop = 'space-between'
+  endif
+
   assign story_has_multiple = false
 
   if story_count > 1
@@ -1065,7 +1080,8 @@ Colors and the shape of the round controls come from Theme settings > Controls.
   @media screen and (min-width: 700px) {
     #shopify-section-{{ section.id }} .ig-story__thumbs {
       gap: .75rem;
-      grid-template-columns: repeat(auto-fill, 4.5rem);
+      justify-content: {{ thumb_justify_desktop }};
+      grid-template-columns: repeat({{ thumb_columns_desktop }}, minmax(0, 7.5rem));
     }
   }
 
