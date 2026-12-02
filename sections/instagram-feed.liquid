@@ -13,7 +13,7 @@
   with sound on desktop and opens the zoom view on phones.
 - Nothing has to be typed per video: an empty "Creator" gets a made-up Latin username (@camila.rojas) and a video with no picks gets one product of
   the chosen collection (both stable, they come from the block's id; anything typed wins).
-- On a product page the videos whose picks include that product come first and the others after, for any product; a bundle (tag "bundle", or listed in
+- On a product page only the videos whose picks include that product are shown (the others are left out; if the product has none, every video is shown), for any product; a bundle (tag "bundle", or listed in
   "Products that mix every video") shows them in a random order instead.
 - The section's header (title, subtitle and button) is optional and sits above.
 
@@ -50,30 +50,6 @@ Colors and the shape of the round controls come from Theme settings > Controls.
     endif
   endfor
 
-  # Phones: the thumbnails go in at most two rows. 5 per row (as many as fit at a good size) up to 10 videos, and from the 11th video on the row
-  # gets as many columns as it needs so that the thumbnails never take a third row (12 videos, the maximum, make 2 rows of 6).
-  assign thumb_columns_mobile = story_count | plus: 1 | divided_by: 2 | at_least: 5
-
-  # Tablet and desktop: the thumbnails are spread over the whole width of the panel (the columns are spaced out, not packed to the left with an empty
-  # space on the right) and take at most two rows: up to 6 videos go in one row (one column each), from the 7th video on two rows with half of
-  # them in each (7 videos: 4 + 3, 9: 5 + 4, 12: 6 + 6). With 3 videos or fewer they stay together at the left.
-  assign thumb_columns_desktop = story_count
-
-  if story_count > 6
-    assign thumb_columns_desktop = story_count | plus: 1 | divided_by: 2
-  endif
-
-  assign thumb_justify_desktop = 'start'
-
-  if story_count > 3
-    assign thumb_justify_desktop = 'space-between'
-  endif
-
-  assign story_has_multiple = false
-
-  if story_count > 1
-    assign story_has_multiple = true
-  endif
 
   assign feed_id = 'instagram-feed-' | append: section.id
   assign lightbox_id = 'instagram-feed-lightbox-' | append: section.id
@@ -162,13 +138,43 @@ Colors and the shape of the round controls come from Theme settings > Controls.
     endif
   endfor
 
-  if current_handle != blank and mixed_order == false
-    assign story_order = tagged_ids | append: other_ids
+  # On a product's page (not a bundle) only the videos that have THIS product tagged are shown, the others are left out. If the product has none, every
+  # video is shown instead, so the section is never empty.
+  if current_handle != blank and mixed_order == false and tagged_ids != blank
+    assign story_order = tagged_ids
   else
     assign story_order = all_ids
   endif
 
   assign story_order_ids = story_order | split: ','
+
+  # What the thumbnails and the rest of the layout count is what is actually shown (after leaving out the videos of other products)
+  assign story_count = story_order_ids.size
+
+  # Phones: the thumbnails go in at most two rows. 5 per row (as many as fit at a good size) up to 10 videos, and from the 11th video on the row
+  # gets as many columns as it needs so that the thumbnails never take a third row (12 videos, the maximum, make 2 rows of 6).
+  assign thumb_columns_mobile = story_count | plus: 1 | divided_by: 2 | at_least: 5
+
+  # Tablet and desktop: the thumbnails are spread over the whole width of the panel (the columns are spaced out, not packed to the left with an empty
+  # space on the right) and take at most two rows: up to 6 videos go in one row (one column each), from the 7th video on two rows with half of
+  # them in each (7 videos: 4 + 3, 9: 5 + 4, 12: 6 + 6). With 3 videos or fewer they stay together at the left.
+  assign thumb_columns_desktop = story_count
+
+  if story_count > 6
+    assign thumb_columns_desktop = story_count | plus: 1 | divided_by: 2
+  endif
+
+  assign thumb_justify_desktop = 'start'
+
+  if story_count > 3
+    assign thumb_justify_desktop = 'space-between'
+  endif
+
+  assign story_has_multiple = false
+
+  if story_count > 1
+    assign story_has_multiple = true
+  endif
 -%}
 
 <div class="color-scheme color-scheme--{{ section.settings.color_scheme.id }}{% if section.settings.floating_instagram_feed %} section-floating section-floating--block{% endif %} instagram-feed-wrapper">
@@ -1320,7 +1326,7 @@ Colors and the shape of the round controls come from Theme settings > Controls.
       "type": "product_list",
       "id": "mixed_products",
       "label": "Productos que mezclan todos los videos",
-      "info": "En su página los videos salen en orden al azar (para bundles). Un producto con la etiqueta \"bundle\" también se mezcla. En cualquier otro producto salen primero los videos que lo tienen etiquetado.",
+      "info": "En su página los videos salen en orden al azar (para bundles). Un producto con la etiqueta \"bundle\" también se mezcla. En cualquier otro producto solo salen los videos que lo tienen etiquetado (si ninguno lo tiene, salen todos).",
       "limit": 10
     },
     {
