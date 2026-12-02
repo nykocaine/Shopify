@@ -281,7 +281,7 @@
     - the corners where they face each other are square: the bottom corners of the upper image and the top corners of the lower one (the outer
       corners keep the section's radius);
     - the texts are plain white text at the bottom of each image: the small line (the "subheading") with the theme's Subheading typography (font, weight, capitals), with no badge, and the title big,
-      with tight lines, in lowercase and with the body's font, weight and style (nothing of the heading style but the size).
+      with tight lines, in lowercase and with the body's font, weight and style and size (there is no size setting).
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-blocks__split {
       gap: calc(var(--media-blocks-split-gap) * 3);
@@ -329,9 +329,14 @@
       font-family: var(--text-font-family);
       font-weight: var(--text-font-weight);
       font-style: var(--text-font-style);
+      font-size: var(--text-base);
       letter-spacing: normal;
       line-height: 1.05;
       text-transform: lowercase;
+    }
+
+    #shopify-section-{{ section.id }} .media-blocks__split .subheading {
+      font-size: var(--text-base);
     }
 
     {%- if section.settings.stack_on_mobile -%}
@@ -1641,7 +1646,6 @@
                       assign image_key = card | append: '_image'
                       assign subheading_key = card | append: '_subheading'
                       assign title_key = card | append: '_title'
-                      assign tag_key = card | append: '_heading_tag'
                       assign text_key = card | append: '_text'
                       assign link_text_key = card | append: '_link_text'
                       assign link_url_key = card | append: '_link_url'
@@ -1681,7 +1685,7 @@
                         {%- liquid
                           assign card_title = block.settings[title_key] | strip_newlines | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>'
                         -%}
-                        {%- render 'heading', content: card_title, style: block.settings[tag_key] -%}
+                        {%- render 'heading', content: card_title -%}
                       {%- endif -%}
 
                       {%- if block.settings[text_key] != blank -%}
@@ -4475,42 +4479,6 @@
           "info": "Enter baja a otra línea: cada línea queda una bajo la otra (ej. \"puffy,\" y debajo \"tired skin\")."
         },
         {
-          "type": "select",
-          "id": "first_heading_tag",
-          "label": "Tamaño del título",
-          "options": [
-            {
-              "value": "h1",
-              "label": "XX-Large"
-            },
-            {
-              "value": "h2",
-              "label": "X-Large"
-            },
-            {
-              "value": "h3",
-              "label": "Large"
-            },
-            {
-              "value": "h4",
-              "label": "Medium"
-            },
-            {
-              "value": "h5",
-              "label": "Small"
-            },
-            {
-              "value": "h6",
-              "label": "X-Small"
-            },
-            {
-              "value": "h7",
-              "label": "XX-Small"
-            }
-          ],
-          "default": "h4"
-        },
-        {
           "type": "richtext",
           "id": "first_text",
           "label": "Contenido"
@@ -4608,42 +4576,6 @@
           "id": "second_title",
           "label": "Título",
           "info": "Enter baja a otra línea: cada línea queda una bajo la otra (ej. \"puffy,\" y debajo \"tired skin\")."
-        },
-        {
-          "type": "select",
-          "id": "second_heading_tag",
-          "label": "Tamaño del título",
-          "options": [
-            {
-              "value": "h1",
-              "label": "XX-Large"
-            },
-            {
-              "value": "h2",
-              "label": "X-Large"
-            },
-            {
-              "value": "h3",
-              "label": "Large"
-            },
-            {
-              "value": "h4",
-              "label": "Medium"
-            },
-            {
-              "value": "h5",
-              "label": "Small"
-            },
-            {
-              "value": "h6",
-              "label": "X-Small"
-            },
-            {
-              "value": "h7",
-              "label": "XX-Small"
-            }
-          ],
-          "default": "h4"
         },
         {
           "type": "richtext",
