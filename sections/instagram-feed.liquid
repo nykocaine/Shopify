@@ -930,13 +930,13 @@ Colors and the shape of the round controls come from Theme settings > Controls.
   is stacked in the same cell and the selected one fades in, like the card.
   {%- endcomment -%}
   #shopify-section-{{ section.id }} .ig-story__thumbs {
-    flex-wrap: wrap;
-    gap: .75rem;
-    display: flex;
+    gap: .625rem;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    display: grid;
   }
 
   #shopify-section-{{ section.id }} .ig-story__thumb {
-    width: 3.5rem;
+    width: 100%;
     aspect-ratio: 1 / 1;
     border-radius: .75rem;
     overflow: hidden;
@@ -947,9 +947,24 @@ Colors and the shape of the round controls come from Theme settings > Controls.
     padding: 0;
   }
 
+  @media screen and (max-width: 699px) {
+    #shopify-section-{{ section.id }} .ig-story__panel {
+      gap: 1.25rem;
+    }
+
+    #shopify-section-{{ section.id }} .ig-story__info {
+      gap: 1.25rem;
+    }
+
+    #shopify-section-{{ section.id }} .ig-story__row {
+      padding-block: .875rem;
+    }
+  }
+
   @media screen and (min-width: 700px) {
-    #shopify-section-{{ section.id }} .ig-story__thumb {
-      width: 4.5rem;
+    #shopify-section-{{ section.id }} .ig-story__thumbs {
+      gap: .75rem;
+      grid-template-columns: repeat(auto-fill, 4.5rem);
     }
   }
 
