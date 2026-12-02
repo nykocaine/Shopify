@@ -324,16 +324,19 @@ Colors and the shape of the round controls come from Theme settings > Controls.
                       <p class="ig-story__tagline h3">{{ block.settings.tagline | escape }}</p>
                     {%- endif -%}
 
-                    {%- if testimonial_text != blank -%}
-                      <p class="ig-story__quote">{{ testimonial_text | strip | escape }}</p>
-                    {%- endif -%}
-
-                    {%- if creator_text != blank or block.settings.picks.size > 0 or auto_pick != blank -%}
+                    {%- if creator_text != blank or testimonial_text != blank or block.settings.picks.size > 0 or auto_pick != blank -%}
                       <div class="ig-story__rows">
                         {%- if creator_text != blank -%}
                           <div class="ig-story__row">
                             <p class="ig-story__row-label subheading">{{ section.settings.creator_label | escape }}</p>
                             <p class="ig-story__row-value">{{ creator_text | escape }}</p>
+                          </div>
+                        {%- endif -%}
+
+                        {%- if testimonial_text != blank -%}
+                          <div class="ig-story__row ig-story__row--quote">
+                            <p class="ig-story__row-label subheading">{{ section.settings.testimonial_label | escape }}</p>
+                            <p class="ig-story__row-value ig-story__quote">{{ testimonial_text | strip | escape }}</p>
                           </div>
                         {%- endif -%}
 
@@ -699,12 +702,17 @@ Colors and the shape of the round controls come from Theme settings > Controls.
     width: 100%;
   }
 
-  #shopify-section-{{ section.id }} .ig-story__quote {
-    margin: 0;
-    color: rgb(var(--text-color) / .85);
-    {%- comment -%}The lines fill the whole width of the panel's text area (justified, no hyphens: a word that does not fit goes down to the next line whole), instead of a ragged right edge that stops short of the block's edge{%- endcomment -%}
-    text-align: justify;
-    text-align-last: start;
+  {%- comment -%}
+  The testimonial is one more row, like the creator and the picks: the label on the left ("Opinión") and the text on the right, in the same column as
+  theirs. The label stays at the top of the row, since the text takes several lines; the text is left-aligned inside its column (justifying it in a column this
+  narrow opens big gaps between the words), with no hyphens: a word that does not fit goes down whole.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ig-story__row.ig-story__row--quote {
+    align-items: start;
+  }
+
+  #shopify-section-{{ section.id }} .ig-story__row-value.ig-story__quote {
+    text-align: start;
     text-wrap: wrap;
     hyphens: none;
     -webkit-hyphens: none;
@@ -1256,6 +1264,13 @@ Colors and the shape of the round controls come from Theme settings > Controls.
       "label": "Usuario al azar si falta el creador",
       "info": "Un video sin creador muestra un usuario inventado que suena latino (@camila.rojas). Es siempre el mismo para ese video.",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "testimonial_label",
+      "label": "Título de la fila del testimonio",
+      "info": "Va a la izquierda del testimonio, como \"Creador\" y \"Está usando\". Ideas: Opinión, Comentario, Su experiencia, Testimonio.",
+      "default": "Opinión"
     },
     {
       "type": "checkbox",
