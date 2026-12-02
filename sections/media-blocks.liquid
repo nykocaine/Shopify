@@ -1613,7 +1613,8 @@
                   assign previous_block = nil
 
                   if forloop.index0 > 0
-                    assign previous_block = section.blocks[forloop.index0 | minus: 1]
+                    assign previous_index = forloop.index0 | minus: 1
+                    assign previous_block = section.blocks[previous_index]
                   endif
 
                   if section.settings.stack_on_mobile and next_block.type == 'image_with_text' and next_block.settings.image == blank
