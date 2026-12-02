@@ -702,7 +702,13 @@ Colors and the shape of the round controls come from Theme settings > Controls.
   #shopify-section-{{ section.id }} .ig-story__quote {
     margin: 0;
     color: rgb(var(--text-color) / .85);
-    text-wrap: pretty;
+    {%- comment -%}The lines fill the whole width of the panel's text area (justified, with hyphens), instead of a ragged right edge that stops short of the block's edge{%- endcomment -%}
+    text-align: justify;
+    text-align-last: start;
+    text-wrap: wrap;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: break-word;
   }
 
   {%- if section.settings.button_border_color != blank -%}
