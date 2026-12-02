@@ -11,16 +11,32 @@
   -%}
 
   <div class="content-box min-h-custom">
-    <div class="content-box__background-media with-overlay" style="--overlay: {{ block.settings.overlay_color.rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }}; --slide-position-desktop: {{ block.settings.video_position_desktop | default: 'center' }}; --slide-position-mobile: {{ block.settings.video_position_mobile | default: 'center' }}">
+    {%- comment -%}
+      Video only for phones: when the slide has a phone video but no desktop one, the phone video is the slide's video, and from 1000px up (desktop) the
+      slide's background is not shown at all (class slideshow__background--mobile-only, slideshow.liquid), instead of showing the placeholder.
+    {%- endcomment -%}
+    {%- liquid
+      assign mobile_only_video = false
+
+      if block.settings.video == blank and block.settings.mobile_video != blank
+        assign mobile_only_video = true
+      endif
+    -%}
+
+    <div class="content-box__background-media with-overlay{% if mobile_only_video %} slideshow__background--mobile-only{% endif %}" style="--overlay: {{ block.settings.overlay_color.rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }}; --slide-position-desktop: {{ block.settings.video_position_desktop | default: 'center' }}; --slide-position-mobile: {{ block.settings.video_position_mobile | default: 'center' }}">
       {%- liquid
-        if block.settings.video != blank
+        if block.settings.video != blank or mobile_only_video
           if section.settings.autoplay and section.blocks.size > 1
             assign loop_video = false
           else
             assign loop_video = true
           endif
 
-          render 'media', media: block.settings.video, mobile_media: block.settings.mobile_video, playsinline: true, autoplay: false, loop: loop_video, muted: true, controls: false, preload: is_first, show_poster: true, show_play_button: false
+          if mobile_only_video
+            render 'media', media: block.settings.mobile_video, playsinline: true, autoplay: false, loop: loop_video, muted: true, controls: false, preload: is_first, show_poster: true, show_play_button: false
+          else
+            render 'media', media: block.settings.video, mobile_media: block.settings.mobile_video, playsinline: true, autoplay: false, loop: loop_video, muted: true, controls: false, preload: is_first, show_poster: true, show_play_button: false
+          endif
         else
           echo 'hero-apparel-1' | placeholder_svg_tag: 'size-full'
         endif
