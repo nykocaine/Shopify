@@ -75,6 +75,7 @@ Colors and the shape of the round controls come from Theme settings > Controls.
   # collection as the pick when there are no picks. Both come from the block's id (snippets/story-seed.liquid), so a video keeps its own
   # username and product on every visit; anything typed in the editor wins.
   assign auto_creator = section.settings.auto_creator
+  assign auto_testimonial = section.settings.auto_testimonial
   assign auto_picks_on = section.settings.auto_picks
   assign auto_products = section.settings.auto_picks_collection.products
   assign auto_products_size = auto_products.size
@@ -154,7 +155,18 @@ Colors and the shape of the round controls come from Theme settings > Controls.
 <div class="color-scheme color-scheme--{{ section.settings.color_scheme.id }}{% if section.settings.floating_instagram_feed %} section-floating section-floating--block{% endif %} instagram-feed-wrapper">
   <div class="section-spacing">
     <div id="{{ feed_id }}" class="instagram-feed section-stack" {% if section.settings.title_color != blank and section.settings.title_color != 'rgba(0,0,0,0)' %}style="--instagram-title-color: {{ section.settings.title_color }};"{% endif %}>
-      {%- if section.settings.title != blank or section.settings.subtitle != blank or section.settings.button_text != blank -%}
+      {%- comment -%}With stories, the title, the subtitle and the button live inside the panel (below); this header is only for a section with no story yet{%- endcomment -%}
+      {%- liquid
+        assign show_outer_header = false
+
+        if story_count == 0
+          if section.settings.title != blank or section.settings.subtitle != blank or section.settings.button_text != blank
+            assign show_outer_header = true
+          endif
+        endif
+      -%}
+
+      {%- if show_outer_header -%}
         <div class="instagram-feed__header">
           <div class="instagram-feed__content{% if section.settings.title == blank and section.settings.subtitle == blank %} instagram-feed__content--no-text{% endif %}">
             {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
@@ -220,6 +232,22 @@ Colors and the shape of the round controls come from Theme settings > Controls.
           </div>
 
           <div class="ig-story__panel{% if panel_scheme != blank %} color-scheme color-scheme--{{ panel_scheme.id }}{% endif %}">
+            {%- if section.settings.title != blank or section.settings.subtitle != blank or story_has_multiple -%}
+            <div class="ig-story__panel-top">
+            {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+              <div class="ig-story__header prose prose--compact">
+                {%- if section.settings.title != blank -%}
+                  {%- render 'heading', content: section.settings.title, balance_text: true, style: section.settings.title_tag, html_tag: 'h2' -%}
+                {%- endif -%}
+
+                {%- if section.settings.subtitle != blank -%}
+                  <div class="max-w-sm">
+                    {{- section.settings.subtitle -}}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
             {%- if story_has_multiple -%}
               <div class="ig-story__thumbs" role="group" aria-label="{{ section.settings.title | strip_html | escape | default: 'Stories' }}">
                 {%- assign story_index = 0 -%}
@@ -250,7 +278,10 @@ Colors and the shape of the round controls come from Theme settings > Controls.
                 {%- endfor -%}
               </div>
             {%- endif -%}
+            </div>
+            {%- endif -%}
 
+            <div class="ig-story__panel-bottom">
             <div class="ig-story__infos">
               {%- assign story_index = 0 -%}
 
@@ -264,6 +295,15 @@ Colors and the shape of the round controls come from Theme settings > Controls.
                     if creator_text == blank and auto_creator
                       capture creator_text
                         render 'story-latino-handle', seed: block.id
+                      endcapture
+                    endif
+
+                    assign testimonial_text = block.settings.testimonial
+
+                    if testimonial_text == blank and auto_testimonial
+                      assign block_position = section.blocks | find_index: 'id', block.id
+                      capture testimonial_text
+                        render 'story-testimonial', seed: section.id, position: block_position
                       endcapture
                     endif
 
@@ -282,6 +322,10 @@ Colors and the shape of the round controls come from Theme settings > Controls.
                   <div class="ig-story__info{% if story_index == 0 %} is-active{% endif %}" data-index="{{ story_index }}">
                     {%- if block.settings.tagline != blank -%}
                       <p class="ig-story__tagline h3">{{ block.settings.tagline | escape }}</p>
+                    {%- endif -%}
+
+                    {%- if testimonial_text != blank -%}
+                      <p class="ig-story__quote">“{{ testimonial_text | strip | escape }}”</p>
                     {%- endif -%}
 
                     {%- if creator_text != blank or block.settings.picks.size > 0 or auto_pick != blank -%}
@@ -314,6 +358,11 @@ Colors and the shape of the round controls come from Theme settings > Controls.
                   {%- assign story_index = story_index | plus: 1 -%}
                 {%- endif -%}
               {%- endfor -%}
+            </div>
+
+            {%- if section.settings.button_text != blank -%}
+              {%- render 'button', content: section.settings.button_text, href: section.settings.button_url, style: section.settings.button_style, class: 'instagram-feed__button ig-story__button' -%}
+            {%- endif -%}
             </div>
           </div>
         </div>
@@ -620,10 +669,40 @@ Colors and the shape of the round controls come from Theme settings > Controls.
     }
   }
 
-  #shopify-section-{{ section.id }} .instagram-feed__content > .prose > h2 {
+  #shopify-section-{{ section.id }} .instagram-feed__content > .prose > h2,
+  #shopify-section-{{ section.id }} .ig-story__header > h2 {
     text-box: trim-start cap alphabetic;
     color: var(--instagram-title-color, inherit);
     font-weight: 500;
+  }
+
+  {%- comment -%}
+  Title, subtitle and button inside the panel: the title and the subtitle on top (over the thumbnails), the button at the very bottom, under all the
+  text of the story, as wide as the panel. Each one is only there when it was filled in.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ig-story__panel-top,
+  #shopify-section-{{ section.id }} .ig-story__panel-bottom {
+    min-width: 0;
+    gap: 1.5rem;
+    display: grid;
+  }
+
+  #shopify-section-{{ section.id }} .ig-story__panel-bottom {
+    margin-block-start: auto;
+  }
+
+  #shopify-section-{{ section.id }} .ig-story__header {
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .ig-story__button {
+    width: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .ig-story__quote {
+    margin: 0;
+    color: rgb(var(--text-color) / .85);
+    text-wrap: pretty;
   }
 
   {%- if section.settings.button_border_color != blank -%}
@@ -1175,6 +1254,13 @@ Colors and the shape of the round controls come from Theme settings > Controls.
     },
     {
       "type": "checkbox",
+      "id": "auto_testimonial",
+      "label": "Testimonio automático si falta el testimonio",
+      "info": "Un video sin testimonio muestra uno corto sobre cómo se siente el ácido (textura). Cada video muestra uno distinto y siempre el mismo. Son textos genéricos: cámbialos por testimonios reales de clientes escribiéndolos en cada video. Lo que pongas a mano manda.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
       "id": "auto_picks",
       "label": "Producto al azar si faltan los picks",
       "info": "Un video sin productos etiquetados muestra uno de la colección elegida abajo. Es siempre el mismo para ese video. Lo que pongas a mano manda.",
@@ -1341,6 +1427,12 @@ Colors and the shape of the round controls come from Theme settings > Controls.
           "id": "tagline",
           "label": "Frase",
           "info": "Por ejemplo: Your everyday lip combos."
+        },
+        {
+          "type": "textarea",
+          "id": "testimonial",
+          "label": "Testimonio",
+          "info": "Unas 2 líneas y media sobre cómo le fue con el ácido. Vacío: se pone uno automático (si está activado en la sección)."
         },
         {
           "type": "text",

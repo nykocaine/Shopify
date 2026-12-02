@@ -1,0 +1,24 @@
+{%- doc -%}
+A short testimonial (about two and a half lines) about how the acid feels: texture, how it absorbs, how the skin looks afterwards. Used by the Instagram
+feed for a video whose "Testimonio" field was left empty. Each video gets a different one: the list is read starting at a point taken from the section's id
+(so every store section starts somewhere else) and moving one place for each video, so two videos of the same section never repeat while there are fewer
+videos than testimonials in the list. A video keeps its testimonial on every visit. Prints the text only (no quotation marks).
+
+These are generic texts: they say nothing about results, only about the feel of the product. Replace them with the real ones from customers (the "Testimonio"
+field of each video) before showing them as customers' opinions.
+
+@param {string} seed - the text the starting point comes from (eg. the section's id)
+@param {number} position - the position of the video among the section's blocks (0, 1, 2...)
+{%- enddoc -%}
+
+{%- liquid
+  assign testimonials = 'La textura es ligera y se siente fresca al aplicarla. Mi piel quedó más suave desde la primera semana.|No pensé que un ácido se sintiera tan cómodo. Se absorbe rápido y no deja esa sensación pegajosa en la cara.|Al inicio hubo un poco de descamación, pero ahora mi piel se siente más lisa y la textura se ve mucho más pareja.|Me encantó la textura, es suave y se extiende fácil. En pocos días noté la piel más fresca y renovada.|Lo uso de noche y por la mañana mi piel se siente suave al tacto. Cero sensación pesada, se nota que es una fórmula ligera.|Tenía miedo de que fuera muy fuerte, pero la textura es amable y se siente bien en la piel desde el primer uso.|Mi piel se sintió más suave y con mejor textura después de unos días. Se siente ligero y se absorbe sin dejar brillo.|Lo mejor es cómo se siente: fresco, ligero y sin residuo. Mi piel se ve más uniforme y con un aspecto más cuidado.|Pasé por la etapa de descamación y valió la pena: mi piel se siente más tersa y la textura cambió mucho.|La fórmula es súper ligera, casi como agua. Se siente rico al aplicarla y mi piel quedó suave y descansada.|Al tocar mi cara se siente la diferencia: más suave, más lisa. Y la aplicación es muy cómoda, nada pesado.|Se siente fresco desde que lo aplicas y se absorbe en segundos. Mi piel quedó con una textura más suave y pareja.' | split: '|'
+
+  capture seed_start
+    render 'story-seed', seed: seed, offset: 0
+  endcapture
+
+  assign testimonial_index = seed_start | plus: 0 | plus: position | modulo: testimonials.size
+
+  echo testimonials[testimonial_index]
+-%}
