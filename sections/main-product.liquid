@@ -74,6 +74,17 @@
     below the last one. The accordion's own top / bottom lines (theme.css) are switched off inside the group so they do not double up.
   - The title has the Body Text weight, like the FAQ's questions (theme.css gives .accordion__summary a hardcoded 600).
   {%- endcomment -%}
+  {%- comment -%}
+  "Offers" block: its text is 2 points smaller than the text it inherits (the body's size), the small line (subheading) and the content alike.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .offer-item {
+    font-size: calc(var(--text-base) - 2px);
+  }
+
+  #shopify-section-{{ section.id }} .offer-item :is(p, .prose) {
+    font-size: inherit;
+  }
+
   #shopify-section-{{ section.id }} .accordion-group {
     width: 100%;
   }
@@ -814,6 +825,11 @@
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .product-gallery-frame,
     #shopify-section-{{ section.id }} .product-info-frame {
+      border-radius: {{ section.settings.product_border_radius }}px;
+    }
+
+    {%- comment -%}The boxes of the "Offers" block have the same corner radius as the info box{%- endcomment -%}
+    #shopify-section-{{ section.id }} :is(.offer-item, .offer-carousel) {
       border-radius: {{ section.settings.product_border_radius }}px;
     }
 
