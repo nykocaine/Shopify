@@ -349,18 +349,24 @@
         }
 
         {%- comment -%}
-          Phone order. If the Info panel comes right BEFORE an "Image with text" block (the order picked for desktop), on phones the two swap:
-          the image goes on top and the panel under it, so they can be glued (below). Every block gets an explicit order (its position, with
+          Phone order. If the Info panel comes right BEFORE an "Image with text" block (or the Statistics right BEFORE a "Two images with text" block: the
+          order picked for desktop), on phones the two swap: the image(s) go on top and the panel / statistics under them, so they can be glued (below). Every block gets an explicit order (its position, with
           the two swapped) so nothing else moves. Desktop and tablets keep the order of the editor.
         {%- endcomment -%}
         {%- liquid
           assign mobile_swap_index = -1
 
           for swap_block in section.blocks
-            if swap_block.type == 'info_panel' or swap_block.type == 'faq_card'
-              assign swap_next_block = section.blocks[forloop.index]
+            assign swap_next_block = section.blocks[forloop.index]
 
+            if swap_block.type == 'info_panel' or swap_block.type == 'faq_card'
               if swap_next_block.type == 'image_with_text'
+                assign mobile_swap_index = forloop.index0
+                break
+              endif
+            elsif swap_block.type == 'stats'
+              # Statistics right before "Two images with text" (the order picked for desktop): on phones the images are always on top and the statistics under them
+              if swap_next_block.type == 'two_images_with_text'
                 assign mobile_swap_index = forloop.index0
                 break
               endif
@@ -1604,9 +1610,18 @@
                   assign glue_next = false
                   assign next_block = section.blocks[forloop.index]
 
+                  assign previous_block = nil
+
+                  if forloop.index0 > 0
+                    assign previous_block = section.blocks[forloop.index0 | minus: 1]
+                  endif
+
                   if section.settings.stack_on_mobile and next_block.type == 'image_with_text' and next_block.settings.image == blank
                     assign glue_next = true
                   elsif section.settings.stack_on_mobile and next_block.type == 'stats'
+                    assign glue_next = true
+                  elsif section.settings.stack_on_mobile and previous_block.type == 'stats'
+                    # The statistics come before the images in the editor: on phones they go under them (phone order above) and touch the lower image
                     assign glue_next = true
                   endif
 
@@ -1709,6 +1724,13 @@
                     if prev_block.type == 'two_images_with_text'
                       assign glued_class = 'media-blocks__item--glued media-blocks__item--pull-up'
                     endif
+                  endif
+
+                  # Before the images in the editor: on phones the images go first (phone order above) and these statistics hang under them
+                  assign following_block = section.blocks[forloop.index]
+
+                  if section.settings.stack_on_mobile and following_block.type == 'two_images_with_text'
+                    assign glued_class = 'media-blocks__item--glued media-blocks__item--pull-up'
                   endif
                 -%}
 
