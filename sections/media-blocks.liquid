@@ -278,14 +278,14 @@
 
     {%- comment -%}
     "Two images with text", as in the reference photo (before / after):
-    - the gap between the two images is triple the section's spacing on phones (x 3) and double from 700px (x 2);
+    - the gap between the two images is 2.1 times the section's spacing on phones (30% less than the former triple) and double from 700px (x 2);
     - the corners where they face each other are square: the right-hand corners of the left image and the left-hand corners of the right one (the
       outer corners keep the section's radius);
     - the texts are plain white text at the bottom of each image: the small line (the "subheading") with the theme's Subheading typography (font, weight, capitals), with no badge, and the title big,
       in lowercase and with the body's font, weight and style and size (there is no size setting).
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-blocks__split {
-      gap: calc(var(--media-blocks-split-gap) * 3);
+      gap: calc(var(--media-blocks-split-gap) * 2.1);
     }
 
     @media screen and (min-width: 700px) {
@@ -385,7 +385,11 @@
         itself up over it (.media-blocks__item--pull-up, below), not by the images' block, whose negative margin only squashed it and left the gap.
       {%- endcomment -%}
       @media screen and (max-width: 699px) {
-        #shopify-section-{{ section.id }} .media-blocks__split--glue-next > * {
+        {%- comment -%}
+          Both lower corners of BOTH images are square here: they touch the block below. The selector is as specific as the one that rounds every
+          corner (.media-blocks__split > .media-blocks__item) and comes after it, so it wins.
+        {%- endcomment -%}
+        #shopify-section-{{ section.id }} .media-blocks__split--glue-next > .media-blocks__item {
           border-end-start-radius: 0 !important;
           border-end-end-radius: 0 !important;
         }
@@ -492,7 +496,7 @@
                 margin-block-end: calc(-1 * {% if section.settings.column_spacing == 'none' %}0px{% else %}var(--horizontal-gap){% endif %});
               }
 
-              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} > * {
+              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} > .media-blocks__item {
                 border-end-start-radius: 0 !important;
                 border-end-end-radius: 0 !important;
               }
