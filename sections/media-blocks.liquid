@@ -271,6 +271,20 @@
       min-height: 0 !important;
     }
 
+    {%- comment -%}
+      Each image is cropped (the cards are tall and narrow): the block's "Posición de la imagen" picks which side stays visible (left, center or right),
+      with its own value for phones.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} .media-blocks__split .content-box__background-media img {
+      object-position: var(--split-image-x, 50%) 50%;
+    }
+
+    @media screen and (max-width: 699px) {
+      #shopify-section-{{ section.id }} .media-blocks__split .content-box__background-media img {
+        object-position: var(--split-image-x-mobile, 50%) 50%;
+      }
+    }
+
     #shopify-section-{{ section.id }} .media-blocks__split > .media-blocks__item {
       border-radius: var(--media-blocks-corner-radius) !important;
       overflow: hidden;
@@ -1894,6 +1908,32 @@
                       assign position_key = card | append: '_content_position'
 
                       assign card_image = block.settings[image_key]
+
+                      # Which part of the image stays visible when it is cropped (left / center / right), one value for desktop and one for phones
+                      # ("same as desktop" by default)
+                      assign image_position_key = card | append: '_image_position'
+                      assign image_position_mobile_key = card | append: '_image_position_mobile'
+                      assign card_image_position = block.settings[image_position_key] | default: 'center'
+                      assign card_image_position_mobile = block.settings[image_position_mobile_key] | default: 'same'
+
+                      if card_image_position_mobile == 'same'
+                        assign card_image_position_mobile = card_image_position
+                      endif
+
+                      assign card_image_x = '50%'
+                      if card_image_position == 'left'
+                        assign card_image_x = '0%'
+                      elsif card_image_position == 'right'
+                        assign card_image_x = '100%'
+                      endif
+
+                      assign card_image_x_mobile = '50%'
+                      if card_image_position_mobile == 'left'
+                        assign card_image_x_mobile = '0%'
+                      elsif card_image_position_mobile == 'right'
+                        assign card_image_x_mobile = '100%'
+                      endif
+
                       assign card_position = block.settings[position_key] | default: 'bottom_left'
                       assign card_vertical = card_position | split: '_' | first
                       assign card_horizontal = card_position | split: '_' | last
@@ -1943,7 +1983,7 @@
                     <div class="media-blocks__item {% if section.settings.add_border %}media-blocks__item--bordered{% endif %} @container/content-box color-scheme color-scheme--{{ block.settings.color_scheme.id }}">
                       <div class="content-box h-full min-h-{{ section.settings.mobile_block_size }} md:min-h-{{ section.settings.block_size }}">
                         {%- if card_image != blank -%}
-                          <div class="content-box__background-media">
+                          <div class="content-box__background-media" style="--split-image-x: {{ card_image_x }}; --split-image-x-mobile: {{ card_image_x_mobile }};">
                             {{- card_image | image_url: width: card_image.width | image_tag: loading: 'lazy', sizes: two_sizes, widths: '300,400,500,600,800,1000,1200,1400,1600,1800', class: 'size-full' -}}
                           </div>
                         {%- endif -%}
@@ -4862,6 +4902,30 @@
           "label": "Imagen"
         },
         {
+          "type": "select",
+          "id": "first_image_position",
+          "label": "Posición de la imagen",
+          "info": "Qué parte de la imagen se ve cuando se recorta.",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "first_image_position_mobile",
+          "label": "Posición de la imagen en móvil",
+          "options": [
+            { "value": "same", "label": "Igual que en escritorio" },
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "same"
+        },
+        {
           "type": "inline_richtext",
           "id": "first_subheading",
           "label": "Subtítulo"
@@ -4959,6 +5023,30 @@
           "type": "image_picker",
           "id": "second_image",
           "label": "Imagen"
+        },
+        {
+          "type": "select",
+          "id": "second_image_position",
+          "label": "Posición de la imagen",
+          "info": "Qué parte de la imagen se ve cuando se recorta.",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "second_image_position_mobile",
+          "label": "Posición de la imagen en móvil",
+          "options": [
+            { "value": "same", "label": "Igual que en escritorio" },
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "same"
         },
         {
           "type": "inline_richtext",
