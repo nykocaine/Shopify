@@ -191,6 +191,18 @@
         }
 
         {%- comment -%}
+        The text of the scrolling bar uses exactly the body font (the same size, line height and family as the "original" mode of this bar), instead
+        of whatever the generic scrolling-content / prose rules around it would give. The cloned copies of the text that the script builds
+        inherit it too.
+        {%- endcomment -%}
+        #shopify-section-{{ section.id }} marquee-text.announcement-bar,
+        #shopify-section-{{ section.id }} marquee-text.announcement-bar .scrolling-content__item,
+        #shopify-section-{{ section.id }} marquee-text.announcement-bar .scrolling-content__text,
+        #shopify-section-{{ section.id }} marquee-text.announcement-bar .scrolling-content__text > p {
+          font: var(--text-font-style) var(--text-font-weight) var(--text-base) / var(--text-line-height) var(--text-font-family);
+        }
+
+        {%- comment -%}
         The scrolling text is built by theme.js after the page loads (the text is cloned and the animation starts), so before that the bar showed
         the raw text, then blinked as it was rebuilt - on every page load and every time the bar restarted. Now it stays invisible until
         theme.js marks it ready and then fades in once. Opacity does not move anything, so the page never shifts. If the script never runs,
