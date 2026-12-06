@@ -507,12 +507,13 @@
       the default alignment hands the card's spare height to its rows, which pushed each description away from its number and the figures away from
       each other whenever the card was taller than its content (for example next to a tall image). The description hugs its number (no extra gap);
       the line-heights of the number and of the text are not touched.
+      The card is a column as tall as the card itself: the figures stack from the top and the small note is pushed to the very bottom
+      (margin-block-start: auto on .media-stats__note). When the card is not taller than its content the note simply follows the figures.
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-stats {
-      display: grid;
-      align-self: start;
-      align-content: start;
-      row-gap: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
     }
 
     #shopify-section-{{ section.id }} .media-stats__item {
@@ -568,6 +569,7 @@
     }
 
     #shopify-section-{{ section.id }} .media-stats__note {
+      margin-block-start: auto;
       font-size: calc(var(--text-base) - 1.5px);
       line-height: 1.5;
       opacity: .8;
