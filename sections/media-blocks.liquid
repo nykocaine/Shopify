@@ -816,9 +816,18 @@
       transition: opacity 0.25s ease;
     }
 
-    {%- if section.settings.usage_title_color != blank and section.settings.usage_title_color != 'rgba(0,0,0,0)' -%}
-      #shopify-section-{{ section.id }} .usage-panel__tab > span {
-        color: {{ section.settings.usage_title_color }};
+    {%- comment -%}
+      Title color picked in the section ("Color de los títulos de los bloques"): every heading rendered by any block (the theme's heading classes,
+      which also cover the two titles of the "Usage and system" block) takes it. Empty keeps the color of the scheme. The Info panel keeps its own
+      per-block title color when it has one (see .info-panel > h*), so it is left out here and reads the variable as a fallback.
+    {%- endcomment -%}
+    {%- if section.settings.blocks_title_color != blank and section.settings.blocks_title_color != 'rgba(0,0,0,0)' -%}
+      #shopify-section-{{ section.id }} {
+        --media-blocks-title-color: {{ section.settings.blocks_title_color }};
+      }
+
+      #shopify-section-{{ section.id }} .media-blocks__item:not(.info-panel) :is(.heading, .display-xl, .display-l, .display-m, .h1, .h2, .h3, .h4, .h5, .h6, .h7) {
+        color: var(--media-blocks-title-color);
       }
     {%- endif -%}
 
@@ -1020,7 +1029,7 @@
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .info-panel__view > :is(h1, h2, h3, h4, h5, h6),
     #shopify-section-{{ section.id }} .info-panel__view-head > :is(h1, h2, h3, h4, h5, h6) {
-      color: var(--info-panel-title-color, inherit);
+      color: var(--info-panel-title-color, var(--media-blocks-title-color, inherit));
     }
 
     {%- comment -%}
@@ -1028,7 +1037,7 @@
     same color as the panel's title: they use the "Title color" of the block (--info-panel-title-color), or the scheme's text color when that is empty.
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .info-panel__list-item-label {
-      color: var(--info-panel-title-color, inherit);
+      color: var(--info-panel-title-color, var(--media-blocks-title-color, inherit));
     }
 
     {%- comment -%}The text of each row (ingredients and the like) at 75% of the scheme's text color, softer than the bold labels; the same as the Instagram feed's panel{%- endcomment -%}
@@ -2780,6 +2789,12 @@
       "default": "scheme-1"
     },
     {
+      "type": "color",
+      "id": "blocks_title_color",
+      "label": "Color de los títulos de los bloques",
+      "info": "Se aplica a los títulos de todos los bloques de esta sección (imagen con texto, dos imágenes, modo de uso y sistema, pestañas, etc.). Vacío usa el color del texto del esquema."
+    },
+    {
       "type": "select",
       "id": "title_font",
       "label": "Fuente de los títulos",
@@ -3045,16 +3060,6 @@
       ],
       "info": "t:global.image.ratio_avoid_cropping_info",
       "default": "auto"
-    },
-    {
-      "type": "header",
-      "content": "Modo de uso y sistema"
-    },
-    {
-      "type": "color",
-      "id": "usage_title_color",
-      "label": "Color de los títulos",
-      "info": "Color de los dos títulos de abajo del bloque «Modo de uso y sistema». Vacío usa el color del texto del esquema."
     }
   ],
   "blocks": [
