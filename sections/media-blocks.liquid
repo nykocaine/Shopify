@@ -254,14 +254,15 @@
     {%- endif -%}
 
     {%- comment -%}
-      "Two images with text" block: two cards one over the other, the section's spacing between them (--media-blocks-gap, from "Column spacing"; with
+      "Two images with text" block: two vertical cards side by side (left and right), the section's spacing between them (--media-blocks-gap, from "Column spacing"; with
       "no spacing" the theme's usual gap between columns is used so the two always stay apart), every corner rounded. They share the height of the
-      block (the usual block size, or the block beside it if that one is taller) in halves, so neither asks for a block height of its own.
+      block (the usual block size, or the block beside it if that one is taller) and share the width in halves, so each one is a tall (vertical) image
+      and neither asks for a block height of its own.
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-blocks__split {
       --media-blocks-split-gap: {% if section.settings.column_spacing == 'none' %}var(--horizontal-gap){% else %}var(--media-blocks-gap){% endif %};
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-auto-rows: minmax(0, 1fr);
       gap: var(--media-blocks-split-gap);
     }
@@ -278,8 +279,8 @@
     {%- comment -%}
     "Two images with text", as in the reference photo (before / after):
     - the gap between the two images is triple the section's spacing on phones (x 3) and double from 700px (x 2);
-    - the corners where they face each other are square: the bottom corners of the upper image and the top corners of the lower one (the outer
-      corners keep the section's radius);
+    - the corners where they face each other are square: the right-hand corners of the left image and the left-hand corners of the right one (the
+      outer corners keep the section's radius);
     - the texts are plain white text at the bottom of each image: the small line (the "subheading") with the theme's Subheading typography (font, weight, capitals), with no badge, and the title big,
       in lowercase and with the body's font, weight and style and size (there is no size setting).
     {%- endcomment -%}
@@ -295,14 +296,14 @@
 
     #shopify-section-{{ section.id }} .media-blocks__split > .media-blocks__item:first-child,
     #shopify-section-{{ section.id }} .media-blocks__split > .media-blocks__item:first-child .content-box {
-      border-end-start-radius: 0 !important;
+      border-start-end-radius: 0 !important;
       border-end-end-radius: 0 !important;
     }
 
     #shopify-section-{{ section.id }} .media-blocks__split > .media-blocks__item:last-child,
     #shopify-section-{{ section.id }} .media-blocks__split > .media-blocks__item:last-child .content-box {
       border-start-start-radius: 0 !important;
-      border-start-end-radius: 0 !important;
+      border-end-start-radius: 0 !important;
     }
 
     #shopify-section-{{ section.id }} .media-blocks__split .prose {
@@ -343,8 +344,38 @@
       text-transform: lowercase;
     }
 
+    {%- comment -%}
+    The small line (subheading) is lowercase and takes the theme's HEADING typography (font, weight, style, letter spacing, line height) instead of the
+    Subheading one (which is in capitals); it stays white and at the body's size. The description text takes the BODY typography, in white.
+    {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-blocks__split .subheading {
+      font-family: var(--heading-font-family);
+      font-weight: var(--heading-font-weight);
+      font-style: var(--heading-font-style);
+      letter-spacing: var(--heading-letter-spacing);
+      line-height: var(--heading-line-height);
+      text-transform: lowercase;
       font-size: var(--text-base);
+    }
+
+    #shopify-section-{{ section.id }} .media-blocks__split-text,
+    #shopify-section-{{ section.id }} .media-blocks__split-text :is(p, ul, ol, li, a, span, strong, em, b, i) {
+      color: #fff;
+      font-family: var(--text-font-family);
+      font-weight: var(--text-font-weight);
+      font-style: var(--text-font-style);
+      font-size: var(--text-base);
+      letter-spacing: normal;
+      line-height: var(--text-line-height);
+      text-transform: none;
+    }
+
+    #shopify-section-{{ section.id }} .media-blocks__split-text :is(strong, b) {
+      font-weight: bolder;
+    }
+
+    #shopify-section-{{ section.id }} .media-blocks__split-text :is(em, i) {
+      font-style: italic;
     }
 
     {%- if section.settings.stack_on_mobile -%}
@@ -354,7 +385,7 @@
         itself up over it (.media-blocks__item--pull-up, below), not by the images' block, whose negative margin only squashed it and left the gap.
       {%- endcomment -%}
       @media screen and (max-width: 699px) {
-        #shopify-section-{{ section.id }} .media-blocks__split--glue-next > :last-child {
+        #shopify-section-{{ section.id }} .media-blocks__split--glue-next > * {
           border-end-start-radius: 0 !important;
           border-end-end-radius: 0 !important;
         }
@@ -461,7 +492,7 @@
                 margin-block-end: calc(-1 * {% if section.settings.column_spacing == 'none' %}0px{% else %}var(--horizontal-gap){% endif %});
               }
 
-              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} > :last-child {
+              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} > * {
                 border-end-start-radius: 0 !important;
                 border-end-end-radius: 0 !important;
               }
@@ -1814,7 +1845,7 @@
 
               {%- when 'two_images_with_text' -%}
                 {%- comment -%}
-                Two cards one over the other, each one an image with its own optional text. Every corner of each card is rounded (the section's corner
+                Two cards side by side (vertical images), each one an image with its own optional text. Every corner of each card is rounded (the section's corner
                 radius) and the section's spacing sits between them (see .media-blocks__split in the CSS above). The block is as tall as a single block, or
                 as the block beside it in the row if that one is taller; the two cards share that height in halves. On phones, a block that is only text
                 right after it is glued to the lower card.
@@ -1844,7 +1875,7 @@
                   assign two_cards = 'first,second' | split: ','
                 -%}
 
-                {%- capture two_sizes -%}(max-width: 699px) 100vw, (max-width: 999px) 50vw, {{ 100.0 | divided_by: section.settings.items_per_row | round }}vw{%- endcapture -%}
+                {%- capture two_sizes -%}(max-width: 699px) 50vw, (max-width: 999px) 25vw, {{ 50.0 | divided_by: section.settings.items_per_row | round }}vw{%- endcapture -%}
 
                 <div id="block-{{ block.id }}" class="media-blocks__split h-full min-h-{{ section.settings.mobile_block_size }} md:min-h-{{ section.settings.block_size }}{% if glue_next %} media-blocks__split--glue-next{% endif %}" {{ block.shopify_attributes }}>
                   {%- for card in two_cards -%}
@@ -1895,7 +1926,7 @@
                       {%- endif -%}
 
                       {%- if block.settings[text_key] != blank -%}
-                        <div class="max-w-sm">
+                        <div class="max-w-sm media-blocks__split-text">
                           {{- block.settings[text_key] -}}
                         </div>
                       {%- endif -%}
@@ -4819,7 +4850,7 @@
         },
         {
           "type": "header",
-          "content": "Imagen de arriba"
+          "content": "Imagen izquierda"
         },
         {
           "type": "image_picker",
@@ -4918,7 +4949,7 @@
         },
         {
           "type": "header",
-          "content": "Imagen de abajo"
+          "content": "Imagen derecha"
         },
         {
           "type": "image_picker",
