@@ -1161,14 +1161,19 @@
     }
 
     #shopify-section-{{ section.id }} .info-panel__list-item {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: minmax(max-content, 30%) minmax(0, 1fr);
       align-items: baseline;
-      column-gap: var(--horizontal-gap);
+      column-gap: max(var(--horizontal-gap), 2.5rem);
       row-gap: .25rem;
       text-align: start;
       padding-block: var(--media-blocks-row-space);
       border-block-end: 1px solid rgb(var(--border-color));
       display: grid;
+    }
+
+    {%- comment -%}A row without a label has only its text: it takes the whole row, not the label column.{%- endcomment -%}
+    #shopify-section-{{ section.id }} .info-panel__list-item:not(:has(.info-panel__list-item-label)) {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     #shopify-section-{{ section.id }} .info-panel__list-item:first-child {
@@ -1196,6 +1201,11 @@
       color: var(--info-panel-title-color, var(--media-blocks-title-color, inherit));
     }
 
+    {%- comment -%}
+    Room between the label and the text (tablet and desktop): the label column is at least 30% of the row (or as wide as its longest label) and
+    there is a gap of at least 2.5rem after it. A long text then wraps before it gets close to the label, instead of starting right next to
+    it (eg. "TEN EN CUENTA" / "ACTIVOS" with several lines of text). Phones stack the row and are not affected.
+    {%- endcomment -%}
     {%- comment -%}The text of each row (ingredients and the like) at 75% of the scheme's text color, softer than the bold labels; the same as the Instagram feed's panel{%- endcomment -%}
     #shopify-section-{{ section.id }} .info-panel__list-item-content {
       color: rgb(var(--text-color) / .75);
