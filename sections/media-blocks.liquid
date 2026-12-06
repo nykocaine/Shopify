@@ -502,21 +502,23 @@
       "Statistics" block: the figures one under the other with space between them, the big number tight over its description, and the small note
       at the end: 1.5px smaller than the body text. The description under the number is plain body text: the body's size, no capitals.
     {%- endcomment -%}
+    {%- comment -%}
+      Everything sits at the TOP of the card (align-self / align-content: start), never centered or spread over the card's height: a grid with
+      the default alignment hands the card's spare height to its rows, which pushed each description away from its number and the figures away from
+      each other whenever the card was taller than its content (for example next to a tall image). The description hugs its number (no extra gap);
+      the line-heights of the number and of the text are not touched.
+    {%- endcomment -%}
     #shopify-section-{{ section.id }} .media-stats {
       display: grid;
+      align-self: start;
+      align-content: start;
       row-gap: 1.75rem;
     }
 
     #shopify-section-{{ section.id }} .media-stats__item {
       display: grid;
-      row-gap: .25rem;
-    }
-
-    {%- comment -%}Desktop: half of the space between the big number and its description{%- endcomment -%}
-    @media screen and (min-width: 700px) {
-      #shopify-section-{{ section.id }} .media-stats__item {
-        row-gap: .125rem;
-      }
+      align-content: start;
+      row-gap: 0;
     }
 
     #shopify-section-{{ section.id }} .media-stats__number,
