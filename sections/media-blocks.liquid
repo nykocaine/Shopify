@@ -367,6 +367,82 @@
     }
 
     {%- comment -%}
+      "Usage and system" block: a card like the Statistics one, but the top part is one big text (rich text, no blocks) instead of figures, and
+      at the bottom there are two titles one above the other, each over a divider ("Modo de uso" / "Sistema que usamos" by default). Clicking a
+      title shows its text above. All texts share one grid cell, so the card keeps the height of the tallest one and nothing jumps when switching.
+      Padding follows the same formula as the Info panel / Tabs with media blocks.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} .usage-panel {
+      padding: calc(var(--container-gutter) + 0.5rem);
+      gap: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      text-align: start;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__panels {
+      display: grid;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__panel {
+      grid-area: 1 / 1;
+      align-content: start;
+      font-size: var(--usage-panel-text-size, var(--text-base));
+      line-height: 1.55;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(0.5rem);
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__panel.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 0.4s ease 0.1s, transform 0.4s ease 0.1s, visibility 0s;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__panel > :first-child {
+      margin-block-start: 0;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__panel > :last-child {
+      margin-block-end: 0;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__list {
+      margin-block-start: auto;
+      display: grid;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__tab {
+      text-align: start;
+      padding-block: 1.25rem;
+      border-block-start: 1px solid rgb(var(--text-color) / 0.2);
+      cursor: pointer;
+      display: block;
+      width: 100%;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__tab:last-child {
+      padding-block-end: 0;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__tab > span {
+      font-weight: 700;
+      opacity: 0.5;
+      transition: opacity 0.25s ease;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__tab:hover > span {
+      opacity: 0.8;
+    }
+
+    #shopify-section-{{ section.id }} .usage-panel__tab[aria-selected="true"] > span {
+      opacity: 1;
+    }
+
+    {%- comment -%}
       Top section spacing as margin instead of padding, so it reads the same way as the other
       converted sections. display: flow-root on the outer wrapper contains that margin (stops it
       collapsing through the wrapper's own top edge), so the color-scheme background still starts
@@ -918,7 +994,7 @@
 
                   if section.settings.stack_on_mobile and next_block.type == 'image_with_text' and next_block.settings.image == blank
                     assign glue_next = true
-                  elsif section.settings.stack_on_mobile and next_block.type == 'stats'
+                  elsif section.settings.stack_on_mobile and (next_block.type == 'stats' or next_block.type == 'usage_panel')
                     assign glue_next = true
                   endif
 
@@ -1052,6 +1128,139 @@
                     </div>
                   </div>
                 </div>
+
+              {%- when 'usage_panel' -%}
+                {%- liquid
+                  # Right after a "Two images with text" block, on phones (blocks stacked), the card is glued to it (see .media-blocks__item--glued)
+                  assign glued_class = ''
+
+                  if section.settings.stack_on_mobile and forloop.index0 > 0
+                    assign prev_index = forloop.index0 | minus: 1
+                    assign prev_block = section.blocks[prev_index]
+
+                    if prev_block.type == 'two_images_with_text'
+                      assign glued_class = 'media-blocks__item--glued'
+                    endif
+                  endif
+
+                  assign usage_text_size = 'var(--text-base)'
+                  if block.settings.text_size == 'lg'
+                    assign usage_text_size = 'var(--text-lg)'
+                  elsif block.settings.text_size == 'xl'
+                    assign usage_text_size = 'var(--text-h5)'
+                  endif
+
+                  assign usage_tabs_count = 0
+                  for i in (1..2)
+                    assign usage_title_key = 'tab_' | append: i | append: '_title'
+                    if block.settings[usage_title_key] != blank
+                      assign usage_tabs_count = usage_tabs_count | plus: 1
+                    endif
+                  endfor
+                -%}
+
+                {%- comment -%}
+                Each product sets its own texts here (usage instructions in the first tab, the system used in the second). A tab with an empty title is
+                skipped; with a single tab left its title is not clickable and the list is not shown.
+                {%- endcomment -%}
+                <usage-panel
+                  id="block-{{ block.id }}"
+                  class="media-blocks__item {{ glued_class }} {% if section.settings.add_border %}media-blocks__item--bordered{% endif %} color-scheme color-scheme--{{ block.settings.color_scheme.id }} usage-panel"
+                  style="--usage-panel-text-size: {{ usage_text_size }};"
+                  {{ block.shopify_attributes }}
+                >
+                  <div class="usage-panel__panels">
+                    {%- assign usage_position = 0 -%}
+                    {%- for i in (1..2) -%}
+                      {%- liquid
+                        assign usage_title_key = 'tab_' | append: i | append: '_title'
+                        assign usage_text_key = 'tab_' | append: i | append: '_text'
+                      -%}
+
+                      {%- if block.settings[usage_title_key] != blank -%}
+                        {%- assign usage_position = usage_position | plus: 1 -%}
+                        <div
+                          id="block-{{ block.id }}-panel-{{ usage_position }}"
+                          class="usage-panel__panel prose {% if usage_position == 1 %}is-active{% endif %}"
+                          role="tabpanel"
+                          aria-labelledby="block-{{ block.id }}-tab-{{ usage_position }}"
+                          {% if usage_position != 1 %}inert{% endif %}
+                        >
+                          {{- block.settings[usage_text_key] -}}
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+
+                  {%- if usage_tabs_count > 0 -%}
+                    <div class="usage-panel__list" role="tablist" aria-orientation="vertical">
+                      {%- assign usage_position = 0 -%}
+                      {%- for i in (1..2) -%}
+                        {%- assign usage_title_key = 'tab_' | append: i | append: '_title' -%}
+
+                        {%- if block.settings[usage_title_key] != blank -%}
+                          {%- assign usage_position = usage_position | plus: 1 -%}
+                          <button
+                            type="button"
+                            id="block-{{ block.id }}-tab-{{ usage_position }}"
+                            class="usage-panel__tab"
+                            role="tab"
+                            aria-controls="block-{{ block.id }}-panel-{{ usage_position }}"
+                            aria-selected="{% if usage_position == 1 %}true{% else %}false{% endif %}"
+                            {% if usage_position != 1 %}tabindex="-1"{% endif %}
+                          >
+                            <span class="{{ block.settings.tab_title_tag }}">{{ block.settings[usage_title_key] | strip_html }}</span>
+                          </button>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                  {%- endif -%}
+                </usage-panel>
+
+                <script>
+                  if (!window.customElements.get('usage-panel')) {
+                    window.customElements.define('usage-panel', class extends HTMLElement {
+                      connectedCallback() {
+                        this.tabs = Array.from(this.querySelectorAll('[role="tab"]'));
+                        this.panels = Array.from(this.querySelectorAll('[role="tabpanel"]'));
+                        this.index = 0;
+
+                        this.tabs.forEach((tab, index) => {
+                          tab.addEventListener('click', () => this.select(index));
+                          tab.addEventListener('keydown', (event) => this.onKeydown(event, index));
+                        });
+                      }
+
+                      select(index) {
+                        this.index = index;
+
+                        this.tabs.forEach((tab, i) => {
+                          tab.setAttribute('aria-selected', i === index ? 'true' : 'false');
+                          tab.tabIndex = i === index ? 0 : -1;
+                        });
+
+                        this.panels.forEach((panel, i) => {
+                          panel.classList.toggle('is-active', i === index);
+                          panel.inert = i !== index;
+                        });
+                      }
+
+                      onKeydown(event, index) {
+                        const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+                        let next = null;
+
+                        if (event.key in keys) next = (index + keys[event.key] + this.tabs.length) % this.tabs.length;
+                        if (event.key === 'Home') next = 0;
+                        if (event.key === 'End') next = this.tabs.length - 1;
+                        if (next === null) return;
+
+                        event.preventDefault();
+                        this.select(next);
+                        this.tabs[next].focus();
+                      }
+                    });
+                  }
+                </script>
 
               {%- when 'info_panel' -%}
                 {%- liquid
@@ -3691,6 +3900,106 @@
           "id": "note",
           "label": "Texto pequeño",
           "info": "Se muestra 1,5 px más pequeño que el texto del cuerpo."
+        }
+      ]
+    },
+    {
+      "type": "usage_panel",
+      "name": "Modo de uso y sistema",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Tarjeta con un cuadro grande de texto arriba y, debajo, dos títulos (por defecto «Modo de uso» y «Sistema que usamos»). Al hacer clic en un título se muestra su texto. Cada producto puede tener sus propios textos. Deja el título de una pestaña en blanco para ocultarla."
+        },
+        {
+          "type": "color_scheme",
+          "id": "color_scheme",
+          "label": "t:global.colors.scheme",
+          "default": "scheme-3"
+        },
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "Tamaño del texto",
+          "options": [
+            {
+              "value": "base",
+              "label": "Normal"
+            },
+            {
+              "value": "lg",
+              "label": "Grande"
+            },
+            {
+              "value": "xl",
+              "label": "Muy grande"
+            }
+          ],
+          "default": "lg"
+        },
+        {
+          "type": "select",
+          "id": "tab_title_tag",
+          "label": "Tamaño de los títulos de abajo",
+          "options": [
+            {
+              "value": "h1",
+              "label": "XX-Large"
+            },
+            {
+              "value": "h2",
+              "label": "X-Large"
+            },
+            {
+              "value": "h3",
+              "label": "Large"
+            },
+            {
+              "value": "h4",
+              "label": "Medium"
+            },
+            {
+              "value": "h5",
+              "label": "Small"
+            },
+            {
+              "value": "h6",
+              "label": "XX-Small"
+            }
+          ],
+          "default": "h4"
+        },
+        {
+          "type": "header",
+          "content": "Pestaña 1 (arriba)"
+        },
+        {
+          "type": "text",
+          "id": "tab_1_title",
+          "label": "Título",
+          "default": "Modo de uso"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_1_text",
+          "label": "Texto",
+          "default": "<p>Escribe aquí el modo de uso del producto.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Pestaña 2 (abajo)"
+        },
+        {
+          "type": "text",
+          "id": "tab_2_title",
+          "label": "Título",
+          "default": "Sistema que usamos"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_2_text",
+          "label": "Texto",
+          "default": "<p>Escribe aquí el sistema que usa este producto.</p>"
         }
       ]
     },
