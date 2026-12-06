@@ -835,6 +835,7 @@
 
     #shopify-section-{{ section.id }} .usage-panel__panel {
       grid-area: 1 / 1;
+      align-self: start;
       align-content: start;
       opacity: 0;
       visibility: hidden;
@@ -909,6 +910,16 @@
     @media screen and (max-width: 699px) {
       #shopify-section-{{ section.id }} .usage-panel {
         gap: 1.5rem;
+      }
+
+      {%- comment -%}
+        The card is as tall as the SELECTED text (the script sets --usage-panel-height), not as the tallest one, and the change of height is
+        animated with the same time and curve the texts use to fade (0.4s ease). Without the script it keeps the tallest height.
+      {%- endcomment -%}
+      #shopify-section-{{ section.id }} .usage-panel__panels {
+        height: var(--usage-panel-height, auto);
+        overflow: hidden;
+        transition: height 0.4s ease;
       }
 
       #shopify-section-{{ section.id }} .usage-panel__list {
@@ -2233,6 +2244,27 @@
                           tab.addEventListener('click', () => this.select(index));
                           tab.addEventListener('keydown', (event) => this.onKeydown(event, index));
                         });
+
+                        // Phones: the card takes the height of the selected text (animated in CSS). Elsewhere it keeps the tallest one.
+                        this.phone = window.matchMedia('(max-width: 699px)');
+                        this.updateHeight = () => {
+                          const box = this.querySelector('.usage-panel__panels');
+                          const active = this.panels[this.index];
+                          if (!box || !active) return;
+
+                          if (this.phone.matches) box.style.setProperty('--usage-panel-height', active.offsetHeight + 'px');
+                          else box.style.removeProperty('--usage-panel-height');
+                        };
+
+                        this.resizeObserver = new ResizeObserver(this.updateHeight);
+                        this.panels.forEach((panel) => this.resizeObserver.observe(panel));
+                        this.phone.addEventListener('change', this.updateHeight);
+                        this.updateHeight();
+                      }
+
+                      disconnectedCallback() {
+                        this.resizeObserver?.disconnect();
+                        this.phone?.removeEventListener('change', this.updateHeight);
                       }
 
                       select(index) {
@@ -2247,6 +2279,8 @@
                           panel.classList.toggle('is-active', i === index);
                           panel.inert = i !== index;
                         });
+
+                        this.updateHeight();
                       }
 
                       onKeydown(event, index) {
