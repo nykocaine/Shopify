@@ -191,15 +191,15 @@
         }
 
         {%- comment -%}
-        The text of the scrolling bar uses exactly the body font (the same size, line height and family as the "original" mode of this bar), instead
-        of whatever the generic scrolling-content / prose rules around it would give. The cloned copies of the text that the script builds
-        inherit it too.
+        Phones: mobile browsers (iOS Safari above all) "boost" the text of a wide single line (this one is nowrap and as wide as all the
+        messages together), so the marquee looked much bigger than the body text even though the CSS size is the same. The theme only sets the
+        unprefixed and -moz- text-size-adjust on html, which Safari ignores, so the prefixed one is set here. With it off, the text keeps the
+        size inherited from the body font. The size itself is left to inheritance (no font-size here).
         {%- endcomment -%}
-        #shopify-section-{{ section.id }} marquee-text.announcement-bar,
-        #shopify-section-{{ section.id }} marquee-text.announcement-bar .scrolling-content__item,
-        #shopify-section-{{ section.id }} marquee-text.announcement-bar .scrolling-content__text,
-        #shopify-section-{{ section.id }} marquee-text.announcement-bar .scrolling-content__text > p {
-          font: var(--text-font-style) var(--text-font-weight) var(--text-base) / var(--text-line-height) var(--text-font-family);
+        #shopify-section-{{ section.id }} marquee-text.announcement-bar {
+          -webkit-text-size-adjust: 100%;
+          -moz-text-size-adjust: 100%;
+          text-size-adjust: 100%;
         }
 
         {%- comment -%}
