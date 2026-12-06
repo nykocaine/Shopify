@@ -816,6 +816,12 @@
       transition: opacity 0.25s ease;
     }
 
+    {%- if section.settings.usage_title_color != blank and section.settings.usage_title_color != 'rgba(0,0,0,0)' -%}
+      #shopify-section-{{ section.id }} .usage-panel__tab > span {
+        color: {{ section.settings.usage_title_color }};
+      }
+    {%- endif -%}
+
     #shopify-section-{{ section.id }} .usage-panel__tab:hover > span {
       opacity: 0.8;
     }
@@ -3039,6 +3045,16 @@
       ],
       "info": "t:global.image.ratio_avoid_cropping_info",
       "default": "auto"
+    },
+    {
+      "type": "header",
+      "content": "Modo de uso y sistema"
+    },
+    {
+      "type": "color",
+      "id": "usage_title_color",
+      "label": "Color de los títulos",
+      "info": "Color de los dos títulos de abajo del bloque «Modo de uso y sistema». Vacío usa el color del texto del esquema."
     }
   ],
   "blocks": [
