@@ -754,6 +754,7 @@
       "Usage and system" block: a card like the Statistics one, but the top part is one big text (rich text, no blocks) instead of figures, and
       at the bottom there are two titles one above the other, each over a divider ("Modo de uso" / "Sistema que usamos" by default). Clicking a
       title shows its text above. All texts share one grid cell, so the card keeps the height of the tallest one and nothing jumps when switching.
+      The text inherits everything from the body (font, size, color) and the two titles use the theme's heading style (the same classes as any heading).
       Padding follows the same formula as the Info panel / Tabs with media blocks.
     {%- endcomment -%}
     #shopify-section-{{ section.id }} .usage-panel {
@@ -771,8 +772,6 @@
     #shopify-section-{{ section.id }} .usage-panel__panel {
       grid-area: 1 / 1;
       align-content: start;
-      font-size: var(--usage-panel-text-size, var(--text-base));
-      line-height: 1.55;
       opacity: 0;
       visibility: hidden;
       transform: translateY(0.5rem);
@@ -813,7 +812,6 @@
     }
 
     #shopify-section-{{ section.id }} .usage-panel__tab > span {
-      font-weight: 700;
       opacity: 0.5;
       transition: opacity 0.25s ease;
     }
@@ -2051,13 +2049,6 @@
                     endif
                   endif
 
-                  assign usage_text_size = 'var(--text-base)'
-                  if block.settings.text_size == 'lg'
-                    assign usage_text_size = 'var(--text-lg)'
-                  elsif block.settings.text_size == 'xl'
-                    assign usage_text_size = 'var(--text-h5)'
-                  endif
-
                   assign usage_tabs_count = 0
                   for i in (1..2)
                     assign usage_title_key = 'tab_' | append: i | append: '_title'
@@ -2074,7 +2065,6 @@
                 <usage-panel
                   id="block-{{ block.id }}"
                   class="media-blocks__item {{ glued_class }} {% if section.settings.add_border %}media-blocks__item--bordered{% endif %} color-scheme color-scheme--{{ block.settings.color_scheme.id }} usage-panel"
-                  style="--usage-panel-text-size: {{ usage_text_size }};"
                   {{ block.shopify_attributes }}
                 >
                   <div class="usage-panel__panels">
@@ -5342,26 +5332,6 @@
           "id": "color_scheme",
           "label": "t:global.colors.scheme",
           "default": "scheme-3"
-        },
-        {
-          "type": "select",
-          "id": "text_size",
-          "label": "Tamaño del texto",
-          "options": [
-            {
-              "value": "base",
-              "label": "Normal"
-            },
-            {
-              "value": "lg",
-              "label": "Grande"
-            },
-            {
-              "value": "xl",
-              "label": "Muy grande"
-            }
-          ],
-          "default": "lg"
         },
         {
           "type": "select",
