@@ -1712,7 +1712,9 @@
 
                   if section.settings.stack_on_mobile and next_block.type == 'image_with_text' and next_block.settings.image == blank
                     assign glue_next = true
-                  elsif section.settings.stack_on_mobile and (next_block.type == 'stats' or next_block.type == 'usage_panel')
+                  elsif section.settings.stack_on_mobile and next_block.type == 'stats'
+                    assign glue_next = true
+                  elsif section.settings.stack_on_mobile and next_block.type == 'usage_panel'
                     assign glue_next = true
                   elsif section.settings.stack_on_mobile and previous_block.type == 'stats'
                     # The statistics come before the images in the editor: on phones they go under them (phone order above) and touch the lower image
