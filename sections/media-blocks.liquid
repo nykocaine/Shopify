@@ -412,6 +412,70 @@
         {%- endif -%}
 
         {%- comment -%}
+          "Usage and system" block on phones: it is always the LAST card (order 999, whatever the order in the editor or the swaps above) and it is
+          glued to the card that ends up right above it, whichever block that is (image, video, statistics, panel...): no gap between them and
+          square corners where they meet. usage_above_id / usage_above_type say which card is above (the same visual order as the swaps above,
+          in the block loop below they decide the panel's own classes). Two images with text is glued the way it already was (margin on its
+          own side and a square lower card); every other block just gets square lower corners and the panel pulls itself up over the gap.
+        {%- endcomment -%}
+        {%- liquid
+          assign usage_above_id = ''
+          assign usage_above_type = ''
+          assign usage_above_order = -1
+          assign usage_has_panel = false
+
+          for above_block in section.blocks
+            if above_block.type == 'usage_panel'
+              assign usage_has_panel = true
+            elsif above_block.type != 'empty_item' and above_block.type != 'tabs_with_media'
+              assign above_order = forloop.index0
+
+              if mobile_swap_index >= 0
+                if forloop.index0 == mobile_swap_index
+                  assign above_order = mobile_swap_next
+                elsif forloop.index0 == mobile_swap_next
+                  assign above_order = mobile_swap_index
+                endif
+              endif
+
+              if above_order >= usage_above_order
+                assign usage_above_order = above_order
+                assign usage_above_id = above_block.id
+                assign usage_above_type = above_block.type
+              endif
+            endif
+          endfor
+        -%}
+        {%- if usage_has_panel -%}
+          {%- for usage_block in section.blocks -%}
+            {%- if usage_block.type == 'usage_panel' -%}
+              #shopify-section-{{ section.id }} .media-blocks > #block-{{ usage_block.id }} {
+                order: 999;
+              }
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if usage_above_id != blank -%}
+            {%- if usage_above_type == 'two_images_with_text' -%}
+              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} {
+                margin-block-end: calc(-1 * {% if section.settings.column_spacing == 'none' %}0px{% else %}var(--horizontal-gap){% endif %});
+              }
+
+              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} > :last-child {
+                border-end-start-radius: 0 !important;
+                border-end-end-radius: 0 !important;
+              }
+            {%- else -%}
+              #shopify-section-{{ section.id }} #block-{{ usage_above_id }},
+              #shopify-section-{{ section.id }} #block-{{ usage_above_id }} > .content-box {
+                border-end-start-radius: 0 !important;
+                border-end-end-radius: 0 !important;
+              }
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+
+        {%- comment -%}
           An "Image with text" block with an "Info panel" or a "FAQ" card right below it: on phones they are one piece. The gap between them is taken away, the
           image block (.media-blocks__item--glue-next) has square bottom corners and the panel (.media-blocks__item--glued) square top corners.
           Phones only: on larger screens nothing changes.
@@ -837,6 +901,34 @@
 
     #shopify-section-{{ section.id }} .usage-panel__tab[aria-selected="true"] > span {
       opacity: 1;
+    }
+
+    {%- comment -%}
+      Phones only: the two titles go on top (the divider under each one) and the text of the selected one shows below them.
+    {%- endcomment -%}
+    @media screen and (max-width: 699px) {
+      #shopify-section-{{ section.id }} .usage-panel {
+        gap: 1.5rem;
+      }
+
+      #shopify-section-{{ section.id }} .usage-panel__list {
+        order: -1;
+        margin-block-start: 0;
+      }
+
+      #shopify-section-{{ section.id }} .usage-panel__tab {
+        padding-block: 1rem;
+        border-block-start: 0;
+        border-block-end: 1px solid rgb(var(--text-color) / 0.2);
+      }
+
+      #shopify-section-{{ section.id }} .usage-panel__tab:first-child {
+        padding-block-start: 0;
+      }
+
+      #shopify-section-{{ section.id }} .usage-panel__tab:last-child {
+        padding-block-end: 1rem;
+      }
     }
 
     {%- comment -%}
@@ -2052,15 +2144,14 @@
 
               {%- when 'usage_panel' -%}
                 {%- liquid
-                  # Right after a "Two images with text" block, on phones (blocks stacked), the card is glued to it (see .media-blocks__item--glued)
+                  # On phones (blocks stacked) the card is always last and glued to the card above it, whatever it is (see the phone order and glue CSS above)
                   assign glued_class = ''
 
-                  if section.settings.stack_on_mobile and forloop.index0 > 0
-                    assign prev_index = forloop.index0 | minus: 1
-                    assign prev_block = section.blocks[prev_index]
+                  if section.settings.stack_on_mobile and usage_above_id != blank
+                    assign glued_class = 'media-blocks__item--glued'
 
-                    if prev_block.type == 'two_images_with_text'
-                      assign glued_class = 'media-blocks__item--glued'
+                    if usage_above_type != 'two_images_with_text'
+                      assign glued_class = glued_class | append: ' media-blocks__item--pull-up'
                     endif
                   endif
 
